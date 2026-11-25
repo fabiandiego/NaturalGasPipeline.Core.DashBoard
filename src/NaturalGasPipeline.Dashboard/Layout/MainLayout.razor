@@ -1,5 +1,9 @@
+@using Microsoft.AspNetCore.Components.Routing
+@implements IDisposable
 @inject HttpClient Http
+@inject NavigationManager Navigation
 
+<a class="skip-link" href="#dashboard-main" @onclick="FocusMain" @onclick:preventDefault>Skip to calculator</a>
 <header class="topbar">
     <div class="topbar-inner">
         <div class="brand">
@@ -27,20 +31,20 @@
                 <span>local build</span>
             }
         </div>
-        <nav class="tabs" role="tablist">
+        <nav class="tabs" aria-label="Calculators">
             @foreach (var t in Tabs)
             {
-                <button class="tab @(t.Id == _tab ? "active" : "")" role="tab" aria-selected="@(t.Id == _tab)" @onclick="() => _tab = t.Id">
+                <a class="tab @(t.Id == _tab ? "active" : "")" href="@ViewUrl(t.Id)" aria-current="@(t.Id == _tab ? "page" : null)" @onclick="() => Navigate(t.Id)" @onclick:preventDefault>
                     @if (t.Question is not null) { <span class="q">@t.Question</span> }
                     @t.Title
-                </button>
+                </a>
             }
         </nav>
     </div>
 </header>
 
 <CascadingValue Name="EngineShort" Value="@EngineShort">
-    <main>
+    <main id="dashboard-main" tabindex="-1" @ref="_main">
         @switch (_tab)
         {
             case "gas":
@@ -59,7 +63,7 @@
                 <MechanicsTab />
                 break;
             default:
-                <OverviewTab Version="_version" OnNavigate="@((string id) => _tab = id)" />
+                <OverviewTab Version="_version" OnNavigate="Navigate" />
                 break;
         }
     </main>
@@ -86,6 +90,42 @@
     };
 
     private string _tab = "overview";
+    private ElementReference _main;
+    private bool _focusMain;
+
+    private string ViewUrl(string id) => Navigation.BaseUri + "?view=" + id;
+
+    private void Navigate(string id)
+    {
+        if (id != _tab) Navigation.NavigateTo(ViewUrl(id));
+    }
+
+    private string ReadView(string location)
+    {
+        string[] query = new Uri(location).Query.TrimStart('?').Split('&');
+        return Tabs.FirstOrDefault(t => query.Contains("view=" + t.Id))?.Id ?? "overview";
+    }
+
+    private void ViewChanged(object? sender, LocationChangedEventArgs args)
+    {
+        string view = ReadView(args.Location);
+        if (view == _tab) return;
+        _tab = view;
+        _focusMain = true;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task FocusMain() => await _main.FocusAsync();
+
+    public void Dispose() => Navigation.LocationChanged -= ViewChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focusMain) return;
+        _focusMain = false;
+        await _main.FocusAsync();
+    }
+
     private VersionInfo? _version;
 
     private string EngineShort => _version?.EngineCommit is { Length: >= 7 } s ? s[..7] : "local";
@@ -96,6 +136,8 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _tab = ReadView(Navigation.Uri);
+        Navigation.LocationChanged += ViewChanged;
         try
         {
             _version = await Http.GetFromJsonAsync<VersionInfo>("version.json");

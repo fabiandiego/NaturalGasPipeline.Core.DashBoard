@@ -5,6 +5,11 @@
     <h1>Q1 · Gas properties</h1>
     <p>Composition in mole %. Everything below is computed by the engine's Thermodynamics module at the state (P, T); the same gas is used by the other tabs.</p>
 </div>
+<details class="calculation-help">
+    <summary>How to use this calculator</summary>
+    <p>Start with a preset or enter a composition. Set pressure and temperature in the State section. Valid edits update results when you leave the field. The other calculators share this gas composition and its base conditions.</p>
+</details>
+
 
 <div class="grid cols-2">
     <div class="stack">
@@ -13,8 +18,8 @@
             <ChildContent>
                 <div class="actions" style="margin-bottom:10px">
                     <div class="field" style="flex:1">
-                        <label>Preset</label>
-                        <select @onchange="LoadPreset">
+                        <label for="gas-preset">Load gas preset</label>
+                        <select id="gas-preset" @key="_compositionRevision" @onchange="LoadPreset">
                             <option value="">— choose —</option>
                             @foreach (var g in Presets.Gases())
                             {
@@ -24,15 +29,28 @@
                     </div>
                     <button class="btn ghost sm" style="align-self:end" @onclick="Normalize">Normalise to 100 %</button>
                 </div>
+                @if (_previousComposition is not null)
+                {
+                    <button class="btn ghost sm composition-help" @onclick="UndoComposition">Undo @_compositionAction</button>
+                }
+                <p class="small muted composition-help">
+                    Enter mole percentages that total 100%. Use <strong>Normalise to 100%</strong> to rescale the current mixture.
+                </p>
+                @if (Math.Abs(S.Gas.Total - 100) > 1e-4)
+                {
+                    <p class="field-error composition-help" role="status">
+                        The composition totals @Fmt.N(S.Gas.Total, 4)%. Adjust the percentages or normalise the mixture to 100%.
+                    </p>
+                }
                 <div class="table-wrap">
                     <table class="data">
                         <thead><tr><th>Component</th><th class="num">mol %</th></tr></thead>
                         <tbody>
                             @foreach (var c in S.Gas.Components)
                             {
-                                <tr>
-                                    <td>@EngineCatalog.Humanize(c.Name)</td>
-                                    <td class="num"><input value="@c.Percent.ToString("0.#####", CultureInfo.InvariantCulture)" @onchange="e => SetPercent(c, e)" inputmode="decimal" /></td>
+                                <tr @key="(c, _compositionRevision)">
+                                    <th scope="row">@EngineCatalog.Humanize(c.Name)</th>
+                                    <td class="num"><NumField Label="@EngineCatalog.Humanize(c.Name)" Unit="mol %" HideLabel="true" Minimum="0" @bind-Value="c.Percent" @bind-Value:after="CompositionEdited" /></td>
                                 </tr>
                             }
                         </tbody>
@@ -55,7 +73,7 @@
     <div class="stack">
         @if (_error is not null)
         {
-            <div class="error-box">@_error</div>
+            <CalculationError Message="@_error" Recovery="Check the composition total and state inputs. Results update when you leave a corrected field." />
         }
         @if (_a is not null)
         {
@@ -124,46 +142,50 @@
             <Card Title="AGA8-DC92 normal range" Flush="true">
                 <Aside>two independent parts, as the engine checks them</Aside>
                 <ChildContent>
-                    <table class="data">
-                        <tbody>
-                            <tr>
-                                <td>Pressure and temperature (checked at every state)</td>
-                                <td>@{ var agaRow = a.ZTable.FirstOrDefault(r => r.Model.StartsWith("AGA8")); }
-                                    @if (agaRow?.WithinValidatedRange == true) { <span class="tag ok">inside</span> }
-                                    else if (agaRow?.WithinValidatedRange == false) { <span class="tag warn">outside</span> }
-                                    else { <span class="tag">n/a</span> }
-                                </td>
-                                <td class="muted small">17–143 °F (264.8–334.8 K), P ≤ 1750 psia (12.07 MPa)</td>
-                            </tr>
-                            <tr>
-                                <td>Composition (property of the gas)</td>
-                                <td>
-                                    @if (a.Aga8CompositionInNormalRange == true) { <span class="tag ok">inside</span> }
-                                    else if (a.Aga8CompositionInNormalRange == false) { <span class="tag warn">outside</span> }
-                                    else { <span class="tag">n/a</span> }
-                                </td>
-                                <td class="muted small">
-                                    @if (a.Aga8CompositionViolations.Count > 0) { @string.Join("; ", a.Aga8CompositionViolations) }
-                                    else { <span>CH₄ ≥ 45, N₂ ≤ 50, CO₂ ≤ 30, C₂H₆ ≤ 10, C₃H₈ ≤ 4, butanes ≤ 1, H₂S ≤ 0.02 mol % …</span> }
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="AGA8 model range">
+                        <table class="data">
+                            <tbody>
+                                <tr>
+                                    <td>Pressure and temperature (checked at every state)</td>
+                                    <td>@{ var agaRow = a.ZTable.FirstOrDefault(r => r.Model.StartsWith("AGA8")); }
+                                        @if (agaRow?.WithinValidatedRange == true) { <span class="tag ok">inside</span> }
+                                        else if (agaRow?.WithinValidatedRange == false) { <span class="tag warn">outside</span> }
+                                        else { <span class="tag">n/a</span> }
+                                    </td>
+                                    <td class="muted small">17–143 °F (264.8–334.8 K), P ≤ 1750 psia (12.07 MPa)</td>
+                                </tr>
+                                <tr>
+                                    <td>Composition (property of the gas)</td>
+                                    <td>
+                                        @if (a.Aga8CompositionInNormalRange == true) { <span class="tag ok">inside</span> }
+                                        else if (a.Aga8CompositionInNormalRange == false) { <span class="tag warn">outside</span> }
+                                        else { <span class="tag">n/a</span> }
+                                    </td>
+                                    <td class="muted small">
+                                        @if (a.Aga8CompositionViolations.Count > 0) { @string.Join("; ", a.Aga8CompositionViolations) }
+                                        else { <span>CH₄ ≥ 45, N₂ ≤ 50, CO₂ ≤ 30, C₂H₆ ≤ 10, C₃H₈ ≤ 4, butanes ≤ 1, H₂S ≤ 0.02 mol % …</span> }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </ChildContent>
             </Card>
 
             <Card Title="Pseudo-critical properties" Flush="true">
-                <table class="data">
-                    <thead><tr><th>Method</th><th class="num">Tpc [K]</th><th class="num">Ppc [MPa]</th><th class="num">Tpr</th><th class="num">Ppr</th><th>Note</th></tr></thead>
-                    <tbody>
-                        <tr><td>Kay (molar average)</td><td class="num">@Fmt.N(a.KayTpcK, 2)</td><td class="num">@Fmt.N(a.KayPpcMPa, 4)</td><td class="num">@Fmt.N(a.ReducedTemperature, 4)</td><td class="num">@Fmt.N(a.ReducedPressure, 4)</td><td class="muted">used by DAK, Hall-Yarborough, Papay</td></tr>
-                        <tr><td>Sutton (1985), from γ</td><td class="num">@Fmt.N(a.SuttonTpcK, 2)</td><td class="num">@Fmt.N(a.SuttonPpcMPa, 4)</td><td class="num">@(a.SuttonTpcK is double st ? Fmt.N((S.GasTemperatureC + 273.15) / st, 4) : "—")</td><td class="num">@(a.SuttonPpcMPa is double sp ? Fmt.N(S.GasPressureMPa / sp, 4) : "—")</td><td>@if (a.SuttonInRange) { <span class="tag ok">γ in range</span> } else { <span class="tag warn">γ outside range</span> }</td></tr>
-                        @if (a.WichertAzizTpcK is double wt)
-                        {
-                            <tr><td>Kay + Wichert-Aziz (CO₂, H₂S)</td><td class="num">@Fmt.N(wt, 2)</td><td class="num">@Fmt.N(a.WichertAzizPpcMPa, 4)</td><td class="num">@Fmt.N((S.GasTemperatureC + 273.15) / wt, 4)</td><td class="num">@(a.WichertAzizPpcMPa is double wp ? Fmt.N(S.GasPressureMPa / wp, 4) : "—")</td><td class="muted">sour / acid gas correction</td></tr>
-                        }
-                    </tbody>
-                </table>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Pseudo-critical properties">
+                    <table class="data">
+                        <thead><tr><th>Method</th><th class="num">Tpc [K]</th><th class="num">Ppc [MPa]</th><th class="num">Tpr</th><th class="num">Ppr</th><th>Note</th></tr></thead>
+                        <tbody>
+                            <tr><td>Kay (molar average)</td><td class="num">@Fmt.N(a.KayTpcK, 2)</td><td class="num">@Fmt.N(a.KayPpcMPa, 4)</td><td class="num">@Fmt.N(a.ReducedTemperature, 4)</td><td class="num">@Fmt.N(a.ReducedPressure, 4)</td><td class="muted">used by DAK, Hall-Yarborough, Papay</td></tr>
+                            <tr><td>Sutton (1985), from γ</td><td class="num">@Fmt.N(a.SuttonTpcK, 2)</td><td class="num">@Fmt.N(a.SuttonPpcMPa, 4)</td><td class="num">@(a.SuttonTpcK is double st ? Fmt.N((S.GasTemperatureC + 273.15) / st, 4) : "—")</td><td class="num">@(a.SuttonPpcMPa is double sp ? Fmt.N(S.GasPressureMPa / sp, 4) : "—")</td><td>@if (a.SuttonInRange) { <span class="tag ok">γ in range</span> } else { <span class="tag warn">γ outside range</span> }</td></tr>
+                            @if (a.WichertAzizTpcK is double wt)
+                            {
+                                <tr><td>Kay + Wichert-Aziz (CO₂, H₂S)</td><td class="num">@Fmt.N(wt, 2)</td><td class="num">@Fmt.N(a.WichertAzizPpcMPa, 4)</td><td class="num">@Fmt.N((S.GasTemperatureC + 273.15) / wt, 4)</td><td class="num">@(a.WichertAzizPpcMPa is double wp ? Fmt.N(S.GasPressureMPa / wp, 4) : "—")</td><td class="muted">sour / acid gas correction</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
                 <p class="small muted" style="margin:8px 14px 12px">γ uses @a.AirBasis. Z at standard conditions (@a.SelectedModel): @Fmt.N(a.ZStandard, 6).</p>
             </Card>
 
@@ -197,32 +219,56 @@
         }
         catch (Exception ex)
         {
+            _a = null;
             _error = ex.Message;
         }
     }
 
-    private void SetPercent(ComponentEntry c, ChangeEventArgs e)
+    private (string Name, double Percent)[]? _previousComposition;
+    private string _compositionAction = "";
+    private int _compositionRevision;
+
+    private void RememberComposition(string action)
     {
-        string s = (e.Value?.ToString() ?? "").Replace(',', '.').Trim();
-        if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && v >= 0)
-        {
-            c.Percent = v;
-            S.NotifyGasChanged();
-        }
+        _previousComposition = S.Gas.Components.Select(c => (c.Name, c.Percent)).ToArray();
+        _compositionAction = action;
+    }
+
+    private void ApplyCompositionChange()
+    {
+        _compositionRevision++;
+        S.NotifyGasChanged();
+    }
+
+    private void CompositionEdited()
+    {
+        _previousComposition = null;
+        S.NotifyGasChanged();
+    }
+
+    private void UndoComposition()
+    {
+        if (_previousComposition is not { } previous) return;
+        S.Gas.Set(previous);
+        _previousComposition = null;
+        ApplyCompositionChange();
     }
 
     private void Normalize()
     {
+        if (S.Gas.Total <= 0 || Math.Abs(S.Gas.Total - 100) <= 1e-4) return;
+        RememberComposition("normalisation");
         S.Gas.Normalize();
-        S.NotifyGasChanged();
+        ApplyCompositionChange();
     }
 
     private void LoadPreset(ChangeEventArgs e)
     {
         var g = Presets.Gases().FirstOrDefault(x => x.Id == e.Value?.ToString());
         if (g.Composition is null) return;
+        RememberComposition("preset");
         S.Gas.Set(g.Composition);
-        S.NotifyGasChanged();
+        ApplyCompositionChange();
     }
 
     /// <summary>Colour by model name, so a model keeps its colour in both charts.</summary>

@@ -1,9 +1,28 @@
 <div class="field @Class">
-    <label>@Label</label>
-    <input type="number" step="1" min="@Min" max="@Max" value="@Value" @onchange="OnChange" />
+    <label for="@_id">@Label</label>
+    <input id="@_id" type="text" inputmode="numeric" value="@(_draft ?? Value.ToString(CultureInfo.InvariantCulture))" aria-invalid="@(_error is not null ? "true" : null)" aria-describedby="@(_error is not null ? _id + "-error" : null)" @onchange="OnChange" />
+    @if (_error is not null)
+    {
+        <span id="@(_id + "-error")" class="field-error" role="alert">@_error</span>
+    }
 </div>
 
 @code {
+    private readonly string _id = $"field-{Guid.NewGuid():N}";
+    private string? _error;
+    private string? _draft;
+    private int _lastValue;
+
+    protected override void OnParametersSet()
+    {
+        if (!Equals(_lastValue, Value))
+        {
+            _draft = null;
+            _error = null;
+            _lastValue = Value;
+        }
+    }
+
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public string? Class { get; set; }
     [Parameter] public int Min { get; set; } = 0;
@@ -13,10 +32,17 @@
 
     private async Task OnChange(ChangeEventArgs e)
     {
-        if (int.TryParse(e.Value?.ToString(), out int v))
+        string draft = e.Value?.ToString() ?? "";
+        if (!int.TryParse(draft, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) || value < Min || value > Max)
         {
-            Value = Math.Clamp(v, Min, Max);
-            await ValueChanged.InvokeAsync(Value);
+            _draft = draft;
+            _error = $"Enter a whole number from {Min} to {Max}. The previous value is still in use.";
+            return;
         }
+
+        _draft = null;
+        _error = null;
+        Value = _lastValue = value;
+        await ValueChanged.InvokeAsync(value);
     }
 }

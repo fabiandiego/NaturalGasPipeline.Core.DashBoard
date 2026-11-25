@@ -1,0 +1,10 @@
+<div class="error-box" role="alert">
+    <strong>Calculation couldn't finish</strong>
+    <div>@Message</div>
+    <div>@Recovery</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Message { get; set; } = "";
+    [Parameter, EditorRequired] public string Recovery { get; set; } = "";
+}

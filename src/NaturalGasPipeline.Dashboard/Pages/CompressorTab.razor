@@ -4,6 +4,11 @@
     <h1>Q4 · Compressor station</h1>
     <p>N stages with equal pressure ratios and optional intercooling (engine: <code>CompressorStation</code> / <code>CompressorStage</code>). Head with mean Z: H = Z_avg·(R/M)·T1·(r<sup>x</sup> − 1)/x. Fuel and driver consumption await the engine's machinery library.</p>
 </div>
+<details class="calculation-help">
+    <summary>How to use this calculator</summary>
+    <p>Enter suction and discharge conditions or import a station from the current plan. Leave Intercooler outlet blank to model no intercooling. Results update when you leave a valid field.</p>
+</details>
+
 
 <div class="grid cols-2">
     <Card Title="Inputs">
@@ -19,11 +24,28 @@
             <NumField Label="Mechanical η_m" @bind-Value="I.MechanicalEfficiency" @bind-Value:after="Recalc" />
             <OptField Label="Intercooler outlet" Unit="°C" Placeholder="no intercooling" @bind-Value="I.IntercoolerOutletC" @bind-Value:after="Recalc" />
             <EnumField TEnum="CompressibilityModelType" Class="full" Label="Z model" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" @bind-Value:after="Recalc" />
-            @if (S.LastPlan is { Stations.Count: > 0 } plan)
+            @if (S.CurrentPlan is { Stations.Count: > 0 } plan)
             {
-                <div class="full actions">
-                    <button class="btn ghost sm" @onclick="() => FromPlan(plan.Stations[0])">Use @plan.Stations[0].Name from the station plan</button>
+                <div class="field full">
+                    <label for="planned-station">Station from the current plan</label>
+                    <select id="planned-station" @bind="_stationIndex">
+                        @for (int i = 0; i < plan.Stations.Count; i++)
+                        {
+                            <option value="@i">@plan.Stations[i].Name</option>
+                        }
+                    </select>
+                    <div class="actions">
+                        <button class="btn ghost sm" @onclick="() => FromPlan(plan.Stations[_stationIndex])">Import station inputs</button>
+                    </div>
+                    @if (_importedStation is not null)
+                    {
+                        <span class="small muted" role="status">Imported @_importedStation. You can edit the inputs above.</span>
+                    }
                 </div>
+            }
+            else if (S.LastPlan is { Stations.Count: > 0 })
+            {
+                <p class="full plan-handoff-note">Recalculate in Station Planning to import a station.</p>
             }
         </div>
     </Card>
@@ -31,7 +53,7 @@
     <div class="stack">
         @if (_error is not null)
         {
-            <div class="error-box">@_error</div>
+            <CalculationError Message="@_error" Recovery="Check the suction and discharge conditions, stage count, and efficiencies. Results update when you leave a corrected field." />
         }
         @if (_a is not null)
         {
@@ -133,6 +155,8 @@
     private CompressorInput I => S.Compressor;
     private CompressorAnalysis? _a;
     private string? _error;
+    private int _stationIndex;
+    private string? _importedStation;
 
     protected override void OnInitialized() => Recalc();
 
@@ -152,12 +176,11 @@
 
     private void FromPlan(StationRow st)
     {
-        I.SuctionPressureMPa = st.SuctionMPa;
-        I.DischargePressureMPa = st.DischargeMPa;
-        I.SuctionTemperatureC = S.Planner.FlowingTemperatureC;
-        I.FlowMMm3PerDay = S.Planner.FlowMMm3PerDay;
-        I.HeatCapacityRatio = S.Planner.HeatCapacityRatio;
-        Recalc();
+        if (S.UsePlannedStation(st))
+        {
+            _importedStation = st.Name;
+            Recalc();
+        }
     }
 
     private static IReadOnlyList<(double X, double Y)> TemperaturePath(CompressorAnalysis a)

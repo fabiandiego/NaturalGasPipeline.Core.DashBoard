@@ -1,11 +1,30 @@
 @* Optional number: empty means "not set" (null), e.g. MAOP not checked. *@
 <div class="field @Class">
-    <label>@Label @if (!string.IsNullOrEmpty(Unit)) { <span class="u">[@Unit]</span> }</label>
-    <input type="text" inputmode="decimal" value="@Text" @onchange="OnChange" placeholder="@Placeholder" title="@Hint" />
+    <label for="@_id">@Label @if (!string.IsNullOrEmpty(Unit)) { <span class="u">@($" [{Unit}]")</span> }</label>
+    <input id="@_id" type="text" inputmode="decimal" value="@Text" aria-invalid="@(_error is not null ? "true" : null)" aria-describedby="@(_error is not null ? _id + "-error" : null)" @onchange="OnChange" placeholder="@Placeholder" title="@Hint" />
+    @if (_error is not null)
+    {
+        <span id="@(_id + "-error")" class="field-error" role="alert">@_error</span>
+    }
 </div>
 
 @code {
+    private readonly string _id = $"field-{Guid.NewGuid():N}";
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    private string? _error;
+    private string? _draft;
+    private double? _lastValue;
+
+    protected override void OnParametersSet()
+    {
+        if (!Equals(_lastValue, Value))
+        {
+            _draft = null;
+            _error = null;
+            _lastValue = Value;
+        }
+    }
 
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public string? Unit { get; set; }
@@ -15,7 +34,7 @@
     [Parameter] public double? Value { get; set; }
     [Parameter] public EventCallback<double?> ValueChanged { get; set; }
 
-    private string Text => Value is double v ? v.ToString("0.######", Inv) : "";
+    private string Text => _draft ?? (Value is double v ? v.ToString("0.######", Inv) : "");
 
     private async Task OnChange(ChangeEventArgs e)
     {
@@ -25,11 +44,15 @@
         {
             if (!double.TryParse(s, NumberStyles.Float, Inv, out double v) || !double.IsFinite(v))
             {
+                _draft = e.Value?.ToString();
+                _error = "Enter a number or leave this field blank. The previous value is still in use.";
                 return;
             }
             result = v;
         }
-        Value = result;
+        _draft = null;
+        _error = null;
+        Value = _lastValue = result;
         await ValueChanged.InvokeAsync(result);
     }
 }

@@ -1,5 +1,5 @@
 <section class="card @Class">
-    <div class="card-h">@Title @if (Aside is not null) { <span class="aside">@Aside</span> }</div>
+    <h2 class="card-h">@Title @if (Aside is not null) { <span class="aside">@Aside</span> }</h2>
     <div class="card-b @(Flush ? "flush" : "")">@ChildContent</div>
 </section>
 

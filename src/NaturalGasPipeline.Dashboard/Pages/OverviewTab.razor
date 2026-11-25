@@ -2,29 +2,26 @@
    and the catalogue of models discovered from the engine build in use. *@
 
 <div class="page-head">
-    <h1>Engine overview</h1>
-    <p>
-        The dashboard runs <b>NaturalGasPipeline.Core</b> itself, compiled to WebAssembly.
-        Each tab answers one of the engine's design questions; the model lists below are read
-        from the engine at start-up, so a newer engine shows its new models without changes here.
-    </p>
+    <h1>Gas transmission calculators</h1>
+    <p>Choose a calculation to open its inputs, results, and engineering diagrams.</p>
 </div>
 
 <div class="grid cols-3" style="margin-bottom:16px">
     @foreach (var q in Questions)
     {
         <section class="card">
-            <div class="card-h">@q.Tag · @q.Title</div>
+            <h2 class="card-h">@q.Title</h2>
             <div class="card-b">
                 <p style="margin:0 0 10px">@q.Text</p>
-                <p class="muted small" style="margin:0 0 12px">Module: <code>@q.Module</code></p>
-                <button class="btn sm" @onclick="() => OnNavigate.InvokeAsync(q.Tab)">Open</button>
+                <button class="btn sm" @onclick="() => OnNavigate.InvokeAsync(q.Tab)">@q.Action</button>
             </div>
         </section>
     }
 </div>
 
-<div class="grid cols-even">
+<details class="overview-reference">
+    <summary>Engine reference and build information</summary>
+    <div class="grid cols-even">
     <Card Title="Module structure" Flush="true">
         <Aside>dependencies point one way only</Aside>
         <ChildContent>
@@ -58,21 +55,24 @@
     </Card>
 
     <Card Title="Engine build in use">
-        <table class="data">
-            <tbody>
-                <tr><td>Repository</td><td><a href="https://github.com/fabiandiego/NaturalGasPipeline.Core" target="_blank" rel="noopener">fabiandiego/NaturalGasPipeline.Core</a></td></tr>
-                <tr><td>Commit</td><td><code>@(Version?.EngineCommit ?? "local checkout")</code></td></tr>
-                <tr><td>Commit date</td><td>@(Version?.EngineDate ?? "—")</td></tr>
-                <tr><td>Last change</td><td>@(Version?.EngineSubject ?? "—")</td></tr>
-                <tr><td>Dashboard built</td><td>@(Version?.BuiltAt ?? "—")</td></tr>
-            </tbody>
-        </table>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Engine build details">
+            <table class="data">
+                <tbody>
+                    <tr><td>Repository</td><td><a href="https://github.com/fabiandiego/NaturalGasPipeline.Core" target="_blank" rel="noopener">fabiandiego/NaturalGasPipeline.Core</a></td></tr>
+                    <tr><td>Commit</td><td><code>@(Version?.EngineCommit ?? "local checkout")</code></td></tr>
+                    <tr><td>Commit date</td><td>@(Version?.EngineDate ?? "—")</td></tr>
+                    <tr><td>Last change</td><td>@(Version?.EngineSubject ?? "—")</td></tr>
+                    <tr><td>Dashboard built</td><td>@(Version?.BuiltAt ?? "—")</td></tr>
+                </tbody>
+            </table>
+        </div>
         <p class="small muted" style="margin:12px 0 0">
             The engine is a git submodule. A daily job moves it to the latest <code>master</code>, runs the
             bridge tests against the engine's published example cases (R1–R3, S1–S2) and redeploys only if they pass.
             To update now: <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core.DashBoard/actions/workflows/build-deploy.yml" target="_blank" rel="noopener">Actions → build-test-deploy → Run workflow</a>.
         </p>
-        <table class="data" style="margin-top:12px">
+        <div class="table-wrap" style="margin-top:12px">
+        <table class="data">
             <thead><tr><th>Assembly</th><th>Version</th></tr></thead>
             <tbody>
                 @foreach (var (module, version) in EngineCatalog.Modules())
@@ -81,6 +81,7 @@
                 }
             </tbody>
         </table>
+        </div>
     </Card>
 </div>
 
@@ -136,20 +137,21 @@
     </Card>
 </div>
 
+</details>
+
 @code {
     [Parameter] public VersionInfo? Version { get; set; }
     [Parameter] public EventCallback<string> OnNavigate { get; set; }
 
-    private sealed record Q(string Tag, string Title, string Text, string Module, string Tab);
+    private sealed record Q(string Title, string Text, string Action, string Tab);
 
     private static readonly Q[] Questions =
     {
-        new("Q1", "What gas do I have?", "Composition → molar mass, gravity, pseudo-critical properties, Z with every model of the engine, density and viscosity.", "Thermodynamics", "gas"),
-        new("Q2", "Pressure loss A → B", "One pipe with friction, elevation and distance: outlet pressure, flow capacity or required diameter, and the classic flow equations side by side.", "Hydraulics · Correlations", "segment"),
-        new("Q3", "How many stations, how far apart?", "Compressor stations placed on a real terrain profile; hydraulic gradient, station table and power against station count.", "Network", "stations"),
-        new("Q4", "What is each station like?", "Multi-stage compression with intercooling: head, discharge temperatures and gas / shaft power per stage.", "Compression", "compressor"),
-        new("—", "Wall thickness", "Design pressure, hoop stress and %SMYS from API 5L grades and location-class factors (pending review in the engine).", "Mechanics", "mechanics"),
-        new("·", "Calculation diagrams", "Every tab shows the chain of steps the engine follows, with the values it produced.", "all", "gas")
+        new("Gas properties", "Compare compressibility models and calculate density and viscosity from a gas composition.", "Calculate gas properties", "gas"),
+        new("Pipe segment", "Find outlet pressure, flow capacity, or required diameter between two points.", "Analyze a pipe segment", "segment"),
+        new("Station planning", "Estimate the number and spacing of compressor stations along an elevation profile.", "Plan compressor stations", "stations"),
+        new("Compressor station", "Compare stage counts, power, and discharge temperatures with optional intercooling.", "Size a compressor station", "compressor"),
+        new("Wall thickness", "Explore design pressure, hoop stress, and pipe utilisation. The engine module is pending review.", "Check wall thickness", "mechanics")
     };
 
     private sealed record Box(int X, int Y, string Line1, string Line2, bool Accent = false);

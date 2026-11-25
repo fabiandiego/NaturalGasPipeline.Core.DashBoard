@@ -1,8 +1,8 @@
 @typeparam TEnum where TEnum : struct, Enum
 @* Drop-down over the values the engine exposes (passed in from EngineCatalog). *@
 <div class="field @Class">
-    <label>@Label</label>
-    <select @onchange="OnChange">
+    <label for="@_id">@Label</label>
+    <select id="@_id" @onchange="OnChange">
         @foreach (TEnum v in Values)
         {
             <option value="@v.ToString()" selected="@(v.Equals(Value))">@(Display?.Invoke(v) ?? EngineCatalog.Label(v))</option>
@@ -11,6 +11,7 @@
 </div>
 
 @code {
+    private readonly string _id = $"field-{Guid.NewGuid():N}";
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public string? Class { get; set; }
     [Parameter] public IReadOnlyList<TEnum> Values { get; set; } = Array.Empty<TEnum>();

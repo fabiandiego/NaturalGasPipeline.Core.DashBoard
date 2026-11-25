@@ -1,6 +1,7 @@
 @* Line chart drawn as SVG from C#: linear or logarithmic axes, reference lines,
    highlighted points. No JavaScript library. *@
 
+<div class="chart-viewport" role="region" aria-label="@Title" tabindex="0">
 <svg class="chart" viewBox="0 0 @W @H" role="img" aria-label="@Title">
     @if (!string.IsNullOrEmpty(Title)) { <title>@Title</title> }
     <rect x="@L" y="@T" width="@(W - L - R)" height="@(H - T - B)" fill="#fff" />
@@ -73,6 +74,7 @@
         }
     </g>
 </svg>
+</div>
 @if (ShowLegend && Series.Any(s => s.InLegend))
 {
     <div class="legend">

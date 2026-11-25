@@ -7,6 +7,10 @@ browser: the numbers on screen are the engine's, not a re-implementation.
 
 **Live:** https://fabiandiego.github.io/NaturalGasPipeline.Core.DashBoard/
 
+[Offline review copy](https://fabiandiego.github.io/NaturalGasPipeline.Core.DashBoard/review.html)
+shows captured sample results and includes an English/Russian switch. Save the
+HTML file to open it without an internet connection.
+
 | Tab | Engine question | Engine module | Diagrams |
 |---|---|---|---|
 | Gas properties | Q1 · What gas do I have? | Thermodynamics | calculation flow, Z(P) for every model, deviation from AGA8-DC92 |

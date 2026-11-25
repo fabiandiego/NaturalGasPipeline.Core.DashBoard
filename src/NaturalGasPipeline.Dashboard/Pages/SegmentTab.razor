@@ -4,6 +4,11 @@
     <h1>Q2 · Pipe segment A → B</h1>
     <p>Steady isothermal flow in one pipe with uniform slope (engine: <code>IsothermalGasFlowSolver</code>, General Flow Equation in SI with Darcy friction). The classic flow equations of the Correlations module are run on the same pipe for comparison.</p>
 </div>
+<details class="calculation-help">
+    <summary>How to use this calculator</summary>
+    <p>Choose what to solve for, then enter the known values. A positive elevation change means B is uphill from A. Results update when you leave a valid field.</p>
+</details>
+
 
 <div class="grid cols-2">
     <div class="stack">
@@ -44,7 +49,7 @@
     <div class="stack">
         @if (_error is not null)
         {
-            <div class="error-box">@_error</div>
+            <CalculationError Message="@_error" Recovery="Check the inputs for the selected solve mode and confirm the gas composition on the Gas Properties page." />
         }
         @if (_a is not null)
         {
@@ -145,14 +150,16 @@
             </Card>
 
             <Card Title="Average state and checks" Flush="true">
-                <table class="data">
-                    <tbody>
-                        <tr><td>Average pressure P_avg</td><td class="num">@Fmt.N(a.AveragePressureMPa, 4) MPa(a)</td><td>Average Z</td><td class="num">@Fmt.N(a.AverageZ, 5)</td></tr>
-                        <tr><td>Average density</td><td class="num">@Fmt.N(a.AverageDensityKgM3, 2) kg/m³</td><td>Average viscosity</td><td class="num">@Fmt.N(a.AverageViscosityMicroPaS, 3) µPa·s</td></tr>
-                        <tr><td>Velocity inlet / outlet</td><td class="num">@Fmt.N(a.InletVelocityMs, 2) / @Fmt.N(a.OutletVelocityMs, 2) m/s</td><td>Erosional (API RP 14E, C = 100)</td><td class="num">@Fmt.N(a.ErosionalVelocityMs, 1) m/s</td></tr>
-                        <tr><td>Elevation parameter s</td><td class="num">@Fmt.E(a.ElevationParameter)</td><td>Z at standard conditions</td><td class="num">@Fmt.N(a.ZStandard, 6)</td></tr>
-                    </tbody>
-                </table>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Average state and checks">
+                    <table class="data">
+                        <tbody>
+                            <tr><td>Average pressure P_avg</td><td class="num">@Fmt.N(a.AveragePressureMPa, 4) MPa(a)</td><td>Average Z</td><td class="num">@Fmt.N(a.AverageZ, 5)</td></tr>
+                            <tr><td>Average density</td><td class="num">@Fmt.N(a.AverageDensityKgM3, 2) kg/m³</td><td>Average viscosity</td><td class="num">@Fmt.N(a.AverageViscosityMicroPaS, 3) µPa·s</td></tr>
+                            <tr><td>Velocity inlet / outlet</td><td class="num">@Fmt.N(a.InletVelocityMs, 2) / @Fmt.N(a.OutletVelocityMs, 2) m/s</td><td>Erosional (API RP 14E, C = 100)</td><td class="num">@Fmt.N(a.ErosionalVelocityMs, 1) m/s</td></tr>
+                            <tr><td>Elevation parameter s</td><td class="num">@Fmt.E(a.ElevationParameter)</td><td>Z at standard conditions</td><td class="num">@Fmt.N(a.ZStandard, 6)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
                 <Notes Items="a.Warnings" Empty="No warnings from the engine." />
             </Card>
         }

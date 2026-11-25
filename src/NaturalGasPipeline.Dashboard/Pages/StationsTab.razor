@@ -4,13 +4,18 @@
     <h1>Q3 · Compressor station planning</h1>
     <p>Stations placed on a surveyed terrain profile by the engine's <code>CompressorStationPlanner</code>: marching along the route from A or back from B, with the pressure criteria below. Station power is isentropic (η = 1), the minimum any machine needs.</p>
 </div>
+<details class="calculation-help">
+    <summary>How to use this calculator</summary>
+    <p>Start with an example or choose Custom route. Enter chainage and elevation in the route profile, then select Calculate station plan. A successful run makes station inputs available to Compressor Station.</p>
+</details>
+
 
 <div class="grid cols-2">
     <div class="stack">
         <Card Title="Case">
             <div class="field">
-                <label>Example case (engine regression set)</label>
-                <select @onchange="LoadCase">
+                <label for="planner-case">Example case</label>
+                <select id="planner-case" disabled="@S.PlanRunning" @onchange="LoadCase">
                     @foreach (var c in Presets.Cases)
                     {
                         <option value="@c.Id" selected="@(c.Id == S.CaseId)">@c.Title</option>
@@ -38,7 +43,10 @@
                 <NumField Label="Roughness ε" Unit="mm" @bind-Value="I.RoughnessMm" />
                 <NumField Label="Heat-capacity ratio k" @bind-Value="I.HeatCapacityRatio" />
                 <NumField Label="Marching step" Unit="km" @bind-Value="I.StepKm" />
-                <div class="section-label">Method and models</div>
+            </div>
+            <details class="advanced-inputs">
+                <summary>Method and models</summary>
+                <div class="form">
                 <EnumField TEnum="PlacementChoice" Class="full" Label="Placement" Values="Placements" Display="PlacementLabel" @bind-Value="I.Placement" />
                 @if (I.Placement == PlacementChoice.EqualRatio)
                 {
@@ -47,11 +55,8 @@
                 <IntField Label="Extra counts in comparison" Min="0" Max="8" @bind-Value="I.AdditionalStations" />
                 <EnumField TEnum="CompressibilityModelType" Class="full" Label="Z model" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" />
                 <EnumField TEnum="FrictionFactorModelType" Class="full" Label="Friction factor" Values="EngineCatalog.FrictionModels" @bind-Value="I.Friction.Type" />
-            </div>
-            <div class="actions" style="margin-top:14px">
-                <button class="btn" disabled="@_busy" @onclick="Run">Calculate</button>
-                @if (_busy) { <span class="busy">engine running…</span> }
-            </div>
+                </div>
+            </details>
         </Card>
 
         <Card Title="Route profile" Flush="true">
@@ -63,10 +68,10 @@
                         <tbody>
                             @foreach (var p in I.Route)
                             {
-                                <tr>
-                                    <td class="num"><input value="@p.ChainageKm.ToString("0.###", CultureInfo.InvariantCulture)" @onchange="e => SetKm(p, e)" inputmode="decimal" /></td>
-                                    <td class="num"><input value="@p.ElevationM.ToString("0.#", CultureInfo.InvariantCulture)" @onchange="e => SetM(p, e)" inputmode="decimal" /></td>
-                                    <td><button class="btn ghost sm" title="Remove point" @onclick="() => Remove(p)">×</button></td>
+                                <tr @key="p">
+                                    <td class="num"><NumField Label="@($"Chainage, point {I.Route.IndexOf(p) + 1}")" Unit="km" HideLabel="true" Minimum="0" @bind-Value="p.ChainageKm" @bind-Value:after="MarkCustom" /></td>
+                                    <td class="num"><NumField Label="@($"Elevation, point {I.Route.IndexOf(p) + 1}")" Unit="m" HideLabel="true" @bind-Value="p.ElevationM" @bind-Value:after="MarkCustom" /></td>
+                                    <td><button class="btn ghost sm" aria-label="@($"Remove point {I.Route.IndexOf(p) + 1}")" disabled="@(I.Route.Count <= 2)" @onclick="() => Remove(p)">×</button></td>
                                 </tr>
                             }
                         </tbody>
@@ -78,12 +83,27 @@
                 </div>
             </ChildContent>
         </Card>
+        <div class="actions">
+            <button class="btn" disabled="@S.PlanRunning" @onclick="Run">Calculate station plan</button>
+            @if (S.PlanRunning) { <span class="busy">Engine running…</span> }
+        </div>
     </div>
 
     <div class="stack">
         @if (_error is not null)
         {
-            <div class="error-box">@_error</div>
+            <CalculationError Message="@_error" Recovery="Check the design basis, route points, and gas composition. Then select Calculate station plan again." />
+        }
+        @if (S.PlanRunning)
+        {
+            <div class="plan-notice" role="status">Calculating station plan…</div>
+        }
+        else if (S.LastPlan is not null && S.CurrentPlan is null)
+        {
+            <div class="plan-notice" role="status">
+                <strong>Inputs changed · recalculate</strong>
+                <div>The results below are from the previous run. Calculate again before using them in another tab.</div>
+            </div>
         }
         @if (_a is not null)
         {
@@ -98,6 +118,10 @@
                     <div class="kpi"><div class="k">Engine time</div><div class="v">@Fmt.N(a.ElapsedMs / 1000.0, 2)<small>s</small></div></div>
                 </div>
             </section>
+
+            <Card Title="Warnings" Flush="true">
+                <Notes Items="a.Warnings" Empty="No warnings from the engine." />
+            </Card>
 
             <Card Title="Calculation flow" Flush="true">
                 <Aside>@a.Method · @a.SegmentModel</Aside>
@@ -211,22 +235,18 @@
                 </Card>
             }
 
-            <Card Title="Warnings" Flush="true">
-                <Notes Items="a.Warnings" Empty="No warnings from the engine." />
-            </Card>
         }
-        else if (!_busy && _error is null)
+        else if (!S.PlanRunning && _error is null)
         {
-            <div class="card"><div class="card-b muted">Press <b>Calculate</b> to run the planner.</div></div>
+            <div class="card"><div class="card-b muted">Press <b>Calculate station plan</b> to see results.</div></div>
         }
     </div>
 </div>
 
 @code {
     private PlannerInput I => S.Planner;
-    private PlanAnalysis? _a { get => S.LastPlan; set => S.LastPlan = value; }
+    private PlanAnalysis? _a => S.LastPlan;
     private string? _error;
-    private bool _busy;
 
     private static readonly IReadOnlyList<PlacementChoice> Placements =
         Enum.GetValues(typeof(PlacementChoice)).Cast<PlacementChoice>().ToArray();
@@ -248,20 +268,23 @@
 
     private async Task Run()
     {
-        _busy = true;
+        if (S.PlanRunning) return;
+        S.PlanRunning = true;
         _error = null;
         StateHasChanged();
         await Task.Delay(30); // let the browser paint the busy state before the engine blocks the thread
         try
         {
-            _a = PlannerService.Analyze(S.Gas, I);
+            S.CalculatePlan();
         }
         catch (Exception ex)
         {
-            _a = null;
             _error = ex.Message;
         }
-        _busy = false;
+        finally
+        {
+            S.PlanRunning = false;
+        }
     }
 
     private async Task LoadCase(ChangeEventArgs e)
@@ -276,12 +299,7 @@
         }
     }
 
-    private static double? Parse(ChangeEventArgs e) =>
-        double.TryParse((e.Value?.ToString() ?? "").Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double v) && double.IsFinite(v) ? v : null;
-
-    private void SetKm(RoutePoint p, ChangeEventArgs e) { if (Parse(e) is double v) { p.ChainageKm = v; S.CaseId = "custom"; } }
-
-    private void SetM(RoutePoint p, ChangeEventArgs e) { if (Parse(e) is double v) { p.ElevationM = v; S.CaseId = "custom"; } }
+    private void MarkCustom() => S.CaseId = "custom";
 
     private void Remove(RoutePoint p) { if (I.Route.Count > 2) { I.Route.Remove(p); S.CaseId = "custom"; } }
 

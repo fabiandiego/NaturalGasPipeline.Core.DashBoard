@@ -4,6 +4,11 @@
     <h1>Wall thickness · design pressure</h1>
     <p>Barlow design pressure P = (2·S·t/D)·F·E·T (gauge), hoop stress and %SMYS (engine: <code>SteelPipeDesign</code>). Code factors from 49 CFR 192 / ASME B31.8 tables as implemented in the engine.</p>
 </div>
+<details class="calculation-help">
+    <summary>How to use this calculator</summary>
+    <p>Enter outside diameter and wall thickness, then choose the grade, location, and seam. Enter operating pressure as absolute pressure. Design pressure is reported as gauge pressure.</p>
+</details>
+
 
 <div class="error-box" style="margin-bottom:16px;background:#fbf1df;border-color:#ecd29e;color:#7a5410">
     <b>Pending review in the engine.</b> The Mechanics module is marked <code>[PendingReview]</code> until the owner signs off the checklist (docs/MECHANICS_REVIEW.md). Do not use these numbers for design.
@@ -21,8 +26,8 @@
             <NumField Label="Outside diameter D" Unit="mm" @bind-Value="I.OutsideDiameterMm" @bind-Value:after="Recalc" />
             <NumField Label="Wall thickness t" Unit="mm" @bind-Value="I.WallThicknessMm" @bind-Value:after="Recalc" />
             <div class="field full">
-                <label>Line pipe grade (API 5L)</label>
-                <select @onchange="SetGrade">
+                <label for="pipe-grade">Line pipe grade (API 5L)</label>
+                <select id="pipe-grade" @onchange="SetGrade">
                     @foreach (var g in EngineCatalog.PipeGrades)
                     {
                         <option value="@g.Name" selected="@(g.Name == I.GradeName)">@g.Name — SMYS @Fmt.N(g.Smys.Megapascals, 0) MPa</option>
@@ -34,11 +39,15 @@
             <NumField Label="Design temperature" Unit="°C" @bind-Value="I.DesignTemperatureC" @bind-Value:after="Recalc" />
             <NumField Label="Operating pressure" Unit="MPa(a)" @bind-Value="I.OperatingPressureMPa" @bind-Value:after="Recalc" />
             <NumField Label="Atmospheric pressure" Unit="kPa" @bind-Value="I.AtmosphericKPa" @bind-Value:after="Recalc" />
-            @if (S.LastPlan is { } plan)
+            @if (S.CurrentPlan is { } plan)
             {
                 <div class="full actions">
                     <button class="btn ghost sm" @onclick="() => FromPlan(plan)">Use the highest pressure of the station plan (@Fmt.N(plan.PressureProfile.Max(p => p.MPa), 2) MPa)</button>
                 </div>
+            }
+            else if (S.LastPlan is not null)
+            {
+                <p class="full plan-handoff-note">Recalculate in Station Planning to import the highest pressure.</p>
             }
         </div>
     </Card>
@@ -46,7 +55,7 @@
     <div class="stack">
         @if (_error is not null)
         {
-            <div class="error-box">@_error</div>
+            <CalculationError Message="@_error" Recovery="Check the pipe geometry, pressure, and design temperature. Results update when you leave a corrected field." />
         }
         @if (_a is not null)
         {
@@ -143,6 +152,7 @@
 
     private void FromPlan(PlanAnalysis plan)
     {
+        if (!ReferenceEquals(S.CurrentPlan, plan)) return;
         I.OperatingPressureMPa = plan.PressureProfile.Max(p => p.MPa);
         I.OutsideDiameterMm = S.Planner.InternalDiameterMm + 2 * I.WallThicknessMm;
         Recalc();
