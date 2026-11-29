@@ -1,33 +1,33 @@
 @inject AppState S
 
 <div class="page-head">
-    <h1>Q4 · Compressor station</h1>
-    <p>N stages with equal pressure ratios and optional intercooling (engine: <code>CompressorStation</code> / <code>CompressorStage</code>). Head with mean Z: H = Z_avg·(R/M)·T1·(r<sup>x</sup> − 1)/x. Fuel and driver consumption await the engine's machinery library.</p>
+    <h1>@T("Q4 · Compressor station")</h1>
+    <p>@T("N stages with equal pressure ratios and optional intercooling (engine:") <code>CompressorStation</code> / <code>CompressorStage</code>). @T("Head with mean Z:") H = Z_avg·(R/M)·T1·(r<sup>x</sup> @T("− 1)/x. Fuel and driver consumption await the engine's machinery library.")</p>
 </div>
 <details class="calculation-help">
-    <summary>How to use this calculator</summary>
-    <p>Enter suction and discharge conditions or import a station from the current plan. Leave Intercooler outlet blank to model no intercooling. Results update when you leave a valid field.</p>
+    <summary>@T("How to use this calculator")</summary>
+    <p>@T("Enter suction and discharge conditions or import a station from the current plan. Leave Intercooler outlet blank to model no intercooling. Results update when you leave a valid field.")</p>
 </details>
 
 
 <div class="grid cols-2">
-    <Card Title="Inputs">
+    <Card Title="@T("Inputs")">
         <div class="form">
-            <NumField Label="Standard flow Q" Unit="MMm³/d" @bind-Value="I.FlowMMm3PerDay" @bind-Value:after="Recalc" />
-            <NumField Label="Heat-capacity ratio k" @bind-Value="I.HeatCapacityRatio" @bind-Value:after="Recalc" />
-            <NumField Label="Suction pressure" Unit="MPa(a)" @bind-Value="I.SuctionPressureMPa" @bind-Value:after="Recalc" />
-            <NumField Label="Suction temperature" Unit="°C" @bind-Value="I.SuctionTemperatureC" @bind-Value:after="Recalc" />
-            <NumField Label="Discharge pressure" Unit="MPa(a)" @bind-Value="I.DischargePressureMPa" @bind-Value:after="Recalc" />
-            <IntField Label="Stages" Min="1" Max="8" @bind-Value="I.Stages" @bind-Value:after="Recalc" />
-            <EnumField TEnum="CompressionEfficiencyBasis" Label="Efficiency basis" Values="EngineCatalog.EfficiencyBases" @bind-Value="I.Basis" @bind-Value:after="Recalc" />
-            <NumField Label="@(I.Basis == CompressionEfficiencyBasis.Polytropic ? "Polytropic η_p" : "Isentropic η_s")" @bind-Value="I.Efficiency" @bind-Value:after="Recalc" />
-            <NumField Label="Mechanical η_m" @bind-Value="I.MechanicalEfficiency" @bind-Value:after="Recalc" />
-            <OptField Label="Intercooler outlet" Unit="°C" Placeholder="no intercooling" @bind-Value="I.IntercoolerOutletC" @bind-Value:after="Recalc" />
-            <EnumField TEnum="CompressibilityModelType" Class="full" Label="Z model" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" @bind-Value:after="Recalc" />
+            <NumField Label="@T("Standard flow Q")" Unit="@T("MMm³/d")" @bind-Value="I.FlowMMm3PerDay" @bind-Value:after="Recalc" />
+            <NumField Label="@T("Heat-capacity ratio k")" @bind-Value="I.HeatCapacityRatio" @bind-Value:after="Recalc" />
+            <NumField Label="@T("Suction pressure")" Unit="@T("MPa(a)")" @bind-Value="I.SuctionPressureMPa" @bind-Value:after="Recalc" />
+            <NumField Label="@T("Suction temperature")" Unit="°C" @bind-Value="I.SuctionTemperatureC" @bind-Value:after="Recalc" />
+            <NumField Label="@T("Discharge pressure")" Unit="@T("MPa(a)")" @bind-Value="I.DischargePressureMPa" @bind-Value:after="Recalc" />
+            <IntField Label="@T("Stages")" Min="1" Max="8" @bind-Value="I.Stages" @bind-Value:after="Recalc" />
+            <EnumField TEnum="CompressionEfficiencyBasis" Label="@T("Efficiency basis")" Values="EngineCatalog.EfficiencyBases" @bind-Value="I.Basis" @bind-Value:after="Recalc" />
+            <NumField Label="@T(I.Basis == CompressionEfficiencyBasis.Polytropic ? "Polytropic η_p" : "Isentropic η_s")" @bind-Value="I.Efficiency" @bind-Value:after="Recalc" />
+            <NumField Label="@T("Mechanical η_m")" @bind-Value="I.MechanicalEfficiency" @bind-Value:after="Recalc" />
+            <OptField Label="@T("Intercooler outlet")" Unit="°C" Placeholder="@T("no intercooling")" @bind-Value="I.IntercoolerOutletC" @bind-Value:after="Recalc" />
+            <EnumField TEnum="CompressibilityModelType" Class="full" Label="@T("Z model")" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" @bind-Value:after="Recalc" />
             @if (S.CurrentPlan is { Stations.Count: > 0 } plan)
             {
                 <div class="field full">
-                    <label for="planned-station">Station from the current plan</label>
+                    <label for="planned-station">@T("Station from the current plan")</label>
                     <select id="planned-station" @bind="_stationIndex">
                         @for (int i = 0; i < plan.Stations.Count; i++)
                         {
@@ -35,17 +35,17 @@
                         }
                     </select>
                     <div class="actions">
-                        <button class="btn ghost sm" @onclick="() => FromPlan(plan.Stations[_stationIndex])">Import station inputs</button>
+                        <button class="btn ghost sm" @onclick="() => FromPlan(plan.Stations[_stationIndex])">@T("Import station inputs")</button>
                     </div>
                     @if (_importedStation is not null)
                     {
-                        <span class="small muted" role="status">Imported @_importedStation. You can edit the inputs above.</span>
+                        <span class="small muted" role="status">@T("Imported {0}. You can edit the inputs above.", _importedStation)</span>
                     }
                 </div>
             }
             else if (S.LastPlan is { Stations.Count: > 0 })
             {
-                <p class="full plan-handoff-note">Recalculate in Station Planning to import a station.</p>
+                <p class="full plan-handoff-note">@T("Recalculate in Station Planning to import a station.")</p>
             }
         </div>
     </Card>
@@ -53,27 +53,27 @@
     <div class="stack">
         @if (_error is not null)
         {
-            <CalculationError Message="@_error" Recovery="Check the suction and discharge conditions, stage count, and efficiencies. Results update when you leave a corrected field." />
+            <CalculationError Message="@_error" Recovery="@T("Check the suction and discharge conditions, stage count, and efficiencies. Results update when you leave a corrected field.")" />
         }
         @if (_a is not null)
         {
             var a = _a;
             <section class="card">
                 <div class="kpis">
-                    <div class="kpi hl"><div class="k">Shaft power</div><div class="v">@Fmt.N(a.ShaftPowerMW, 2)<small>MW</small></div></div>
-                    <div class="kpi"><div class="k">Gas power</div><div class="v">@Fmt.N(a.GasPowerMW, 2)<small>MW</small></div></div>
-                    <div class="kpi"><div class="k">Overall ratio</div><div class="v">@Fmt.N(a.OverallRatio, 3)</div></div>
-                    <div class="kpi"><div class="k">Stage ratio</div><div class="v">@Fmt.N(a.Stages[0].Ratio, 3)</div></div>
-                    <div class="kpi"><div class="k">Discharge temperature</div><div class="v">@Fmt.N(a.DischargeC, 1)<small>°C</small></div></div>
-                    <div class="kpi"><div class="k">Mass flow</div><div class="v">@Fmt.N(a.MassFlowKgS, 1)<small>kg/s</small></div></div>
+                    <div class="kpi hl"><div class="k">@T("Shaft power")</div><div class="v">@Fmt.N(a.ShaftPowerMW, 2)<small>@T("MW")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Gas power")</div><div class="v">@Fmt.N(a.GasPowerMW, 2)<small>@T("MW")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Overall ratio")</div><div class="v">@Fmt.N(a.OverallRatio, 3)</div></div>
+                    <div class="kpi"><div class="k">@T("Stage ratio")</div><div class="v">@Fmt.N(a.Stages[0].Ratio, 3)</div></div>
+                    <div class="kpi"><div class="k">@T("Discharge temperature")</div><div class="v">@Fmt.N(a.DischargeC, 1)<small>°C</small></div></div>
+                    <div class="kpi"><div class="k">@T("Mass flow")</div><div class="v">@Fmt.N(a.MassFlowKgS, 1)<small>@T("kg/s")</small></div></div>
                 </div>
             </section>
 
-            <Card Title="Compression train" Flush="true">
-                <Aside>@a.ZModel</Aside>
+            <Card Title="@T("Compression train")" Flush="true">
+                <Aside>@T(a.ZModel)</Aside>
                 <ChildContent>
-                    <Sheet Code="C-01" Title="@($"Process flow, {a.Stages.Count} stage(s)")">
-                        <svg viewBox="0 0 900 200" role="img" aria-label="Compression train">
+                    <Sheet Code="C-01" Title="@T("Process flow, {0} stage(s)", a.Stages.Count)">
+                        <svg viewBox="0 0 900 200" role="img" aria-label="@T("Compression train")">
                             @{
                                 int n = a.Stages.Count;
                                 bool cool = a.IntercoolerC is not null;
@@ -82,8 +82,8 @@
                             }
                             <line x1="30" y1="100" x2="870" y2="100" stroke="#063a6e" stroke-width="4" />
                             <g>
-                                <text x="30" y="80" font-size="12" font-weight="700" fill="#063a6e">suction</text>
-                                <text x="30" y="135" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.Stages[0].SuctionMPa, 2) MPa</text>
+                                <text x="30" y="80" font-size="12" font-weight="700" fill="#063a6e">@T("suction")</text>
+                                <text x="30" y="135" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.Stages[0].SuctionMPa, 2) @T("MPa")</text>
                                 <text x="30" y="150" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.Stages[0].SuctionC, 1) °C</text>
                             </g>
                             @for (int i = 0; i < n; i++)
@@ -95,8 +95,8 @@
                                     <polygon points="@($"{Fmt.S(cx - 26)},134 {Fmt.S(cx - 26)},66 {Fmt.S(cx + 26)},82 {Fmt.S(cx + 26)},118")" fill="#0a5ba8" stroke="#063a6e" stroke-width="2" />
                                     <text x="@Fmt.S(cx)" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">@($"C{i + 1}")</text>
                                     <text x="@Fmt.S(cx)" y="56" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#0a5ba8">r @Fmt.N(st.Ratio, 3)</text>
-                                    <text x="@Fmt.S(cx)" y="156" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(st.ShaftPowerMW, 2) MW</text>
-                                    <text x="@Fmt.S(cx)" y="171" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(st.DischargeMPa, 2) MPa · @Fmt.N(st.DischargeC, 0) °C</text>
+                                    <text x="@Fmt.S(cx)" y="156" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(st.ShaftPowerMW, 2) @T("MW")</text>
+                                    <text x="@Fmt.S(cx)" y="171" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(st.DischargeMPa, 2) @T("MPa") · @Fmt.N(st.DischargeC, 0) °C</text>
                                 </g>
                                 if (cool && i < n - 1)
                                 {
@@ -105,14 +105,14 @@
                                     <g>
                                         <circle cx="@Fmt.S(hx)" cy="100" r="20" fill="#fff" stroke="#00908c" stroke-width="2.5" />
                                         <path d="@($"M{Fmt.S(hx - 14)} 100 l5 -9 l6 18 l6 -18 l6 18 l5 -9")" fill="none" stroke="#00908c" stroke-width="2" />
-                                        <text x="@Fmt.S(hx)" y="70" text-anchor="middle" font-size="11" fill="#00908c">cooler</text>
+                                        <text x="@Fmt.S(hx)" y="70" text-anchor="middle" font-size="11" fill="#00908c">@T("cooler")</text>
                                         <text x="@Fmt.S(hx)" y="140" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#00908c">→ @Fmt.N(a.IntercoolerC, 0) °C</text>
                                     </g>
                                 }
                             }
                             <g>
-                                <text x="870" y="80" text-anchor="end" font-size="12" font-weight="700" fill="#063a6e">discharge</text>
-                                <text x="870" y="135" text-anchor="end" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.Stages[^1].DischargeMPa, 2) MPa</text>
+                                <text x="870" y="80" text-anchor="end" font-size="12" font-weight="700" fill="#063a6e">@T("discharge")</text>
+                                <text x="870" y="135" text-anchor="end" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.Stages[^1].DischargeMPa, 2) @T("MPa")</text>
                                 <text x="870" y="150" text-anchor="end" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.DischargeC, 1) °C</text>
                             </g>
                         </svg>
@@ -121,23 +121,23 @@
             </Card>
 
             <div class="grid cols-even">
-                <Card Title="Temperature through the train" Flush="true">
-                    <Sheet Code="C-02" Title="T along the process">
+                <Card Title="@T("Temperature through the train")" Flush="true">
+                    <Sheet Code="C-02" Title="@T("T along the process")">
                         <Chart Series="@(new[] { new ChartSeries("T", TemperaturePath(a), Palette.Flame, Width: 2.4, Markers: true) })"
-                               XLabel="Process point (suction → discharge)" YLabel="Temperature [°C]" W="460" H="300" ShowLegend="false" />
+                               XLabel="@T("Process point (suction → discharge)")" YLabel="@T("Temperature [°C]")" W="460" H="300" ShowLegend="false" />
                     </Sheet>
                 </Card>
-                <Card Title="Power vs stages" Flush="true">
-                    <Sheet Code="C-03" Title="Shaft power, same duty">
-                        <Chart Series="@StageSweep()" XLabel="Number of stages" YLabel="Shaft power [MW]" W="460" H="300" XMin="1" />
+                <Card Title="@T("Power vs stages")" Flush="true">
+                    <Sheet Code="C-03" Title="@T("Shaft power, same duty")">
+                        <Chart Series="_stageSweep" XLabel="@T("Number of stages")" YLabel="@T("Shaft power [MW]")" W="460" H="300" XMin="1" />
                     </Sheet>
                 </Card>
             </div>
 
-            <Card Title="Stages" Flush="true">
+            <Card Title="@T("Stages")" Flush="true">
                 <div class="table-wrap">
                     <table class="data">
-                        <thead><tr><th class="num">Stage</th><th class="num">Ps [MPa]</th><th class="num">Ts [°C]</th><th class="num">Pd [MPa]</th><th class="num">Td [°C]</th><th class="num">r</th><th class="num">Zs</th><th class="num">Zd</th><th class="num">Head [kJ/kg]</th><th class="num">Gas [MW]</th><th class="num">Shaft [MW]</th></tr></thead>
+                        <thead><tr><th class="num">@T("Stage")</th><th class="num">@T("Ps [MPa]")</th><th class="num">Ts [°C]</th><th class="num">@T("Pd [MPa]")</th><th class="num">Td [°C]</th><th class="num">r</th><th class="num">Zs</th><th class="num">Zd</th><th class="num">@T("Head [kJ/kg]")</th><th class="num">@T("Gas [MW]")</th><th class="num">@T("Shaft [MW]")</th></tr></thead>
                         <tbody>
                             @foreach (var st in a.Stages)
                             {
@@ -152,6 +152,8 @@
 </div>
 
 @code {
+    private IReadOnlyList<ChartSeries> _stageSweep = Array.Empty<ChartSeries>();
+
     private CompressorInput I => S.Compressor;
     private CompressorAnalysis? _a;
     private string? _error;
@@ -165,6 +167,7 @@
         try
         {
             _a = CompressorService.Analyze(S.Gas, I);
+            _stageSweep = StageSweep();
             _error = null;
         }
         catch (Exception ex)

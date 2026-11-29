@@ -2,31 +2,31 @@
    and the catalogue of models discovered from the engine build in use. *@
 
 <div class="page-head">
-    <h1>Gas transmission calculators</h1>
-    <p>Choose a calculation to open its inputs, results, and engineering diagrams.</p>
+    <h1>@T("Gas transmission calculators")</h1>
+    <p>@T("Choose a calculation to open its inputs, results, and engineering diagrams.")</p>
 </div>
 
 <div class="grid cols-3" style="margin-bottom:16px">
     @foreach (var q in Questions)
     {
         <section class="card">
-            <h2 class="card-h">@q.Title</h2>
+            <h2 class="card-h">@T(q.Title)</h2>
             <div class="card-b">
-                <p style="margin:0 0 10px">@q.Text</p>
-                <button class="btn sm" @onclick="() => OnNavigate.InvokeAsync(q.Tab)">@q.Action</button>
+                <p style="margin:0 0 10px">@T(q.Text)</p>
+                <button class="btn sm" @onclick="() => OnNavigate.InvokeAsync(q.Tab)">@T(q.Action)</button>
             </div>
         </section>
     }
 </div>
 
 <details class="overview-reference">
-    <summary>Engine reference and build information</summary>
+    <summary>@T("Engine reference and build information")</summary>
     <div class="grid cols-even">
-    <Card Title="Module structure" Flush="true">
-        <Aside>dependencies point one way only</Aside>
+    <Card Title="@T("Module structure")" Flush="true">
+        <Aside>@T("dependencies point one way only")</Aside>
         <ChildContent>
-            <Sheet Code="OV-01" Title="Engine modules">
-                <svg viewBox="0 0 900 330" role="img" aria-label="Engine module dependency diagram">
+            <Sheet Code="OV-01" Title="@T("Engine modules")">
+                <svg viewBox="0 0 900 330" role="img" aria-label="@T("Engine module dependency diagram")">
                     <defs>
                         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
                             <path d="M0 0L10 5L0 10z" fill="#1f74c4" />
@@ -43,37 +43,35 @@
                         <g>
                             <rect x="@box.X" y="@box.Y" width="150" height="76" rx="2" fill="@(box.Accent ? "#0a5ba8" : "#f2f7fc")" stroke="#0a5ba8" stroke-width="1.5" />
                             <rect x="@box.X" y="@box.Y" width="150" height="5" fill="#063a6e" />
-                            <text x="@(box.X + 10)" y="@(box.Y + 26)" font-family="PT Sans Narrow, sans-serif" font-weight="700" font-size="15" fill="@(box.Accent ? "#fff" : "#063a6e")">@name</text>
-                            <text x="@(box.X + 10)" y="@(box.Y + 46)" font-size="11.5" fill="@(box.Accent ? "#e3eef9" : "#3d4a5a")">@box.Line1</text>
-                            <text x="@(box.X + 10)" y="@(box.Y + 62)" font-size="11.5" fill="@(box.Accent ? "#e3eef9" : "#3d4a5a")">@box.Line2</text>
+                            <text x="@(box.X + 10)" y="@(box.Y + 26)" font-family="PT Sans Narrow, sans-serif" font-weight="700" font-size="15" fill="@(box.Accent ? "#fff" : "#063a6e")">@T(name)</text>
+                            <text x="@(box.X + 10)" y="@(box.Y + 46)" font-size="11.5" fill="@(box.Accent ? "#e3eef9" : "#3d4a5a")">@T(box.Line1)</text>
+                            <text x="@(box.X + 10)" y="@(box.Y + 62)" font-size="11.5" fill="@(box.Accent ? "#e3eef9" : "#3d4a5a")">@T(box.Line2)</text>
                         </g>
                     }
-                    <g><text x="20" y="318" font-size="11" fill="#6b7a8f">Arrow: "is used by". Network assembles every module; Mechanics is marked pending review in the engine.</text></g>
+                    <g><text x="20" y="318" font-size="11" fill="#6b7a8f">@T("Arrow: \"is used by\". Network assembles every module; Mechanics is marked pending review in the engine.")</text></g>
                 </svg>
             </Sheet>
         </ChildContent>
     </Card>
 
-    <Card Title="Engine build in use">
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Engine build details">
+    <Card Title="@T("Engine build in use")">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="@T("Engine build details")">
             <table class="data">
                 <tbody>
-                    <tr><td>Repository</td><td><a href="https://github.com/fabiandiego/NaturalGasPipeline.Core" target="_blank" rel="noopener">fabiandiego/NaturalGasPipeline.Core</a></td></tr>
-                    <tr><td>Commit</td><td><code>@(Version?.EngineCommit ?? "local checkout")</code></td></tr>
-                    <tr><td>Commit date</td><td>@(Version?.EngineDate ?? "—")</td></tr>
-                    <tr><td>Last change</td><td>@(Version?.EngineSubject ?? "—")</td></tr>
-                    <tr><td>Dashboard built</td><td>@(Version?.BuiltAt ?? "—")</td></tr>
+                    <tr><td>@T("Repository")</td><td><a href="https://github.com/fabiandiego/NaturalGasPipeline.Core" target="_blank" rel="noopener">fabiandiego/NaturalGasPipeline.Core</a></td></tr>
+                    <tr><td>@T("Commit")</td><td><code>@(Version?.EngineCommit ?? T("local checkout"))</code></td></tr>
+                    <tr><td>@T("Commit date")</td><td>@(Version?.EngineDate ?? "—")</td></tr>
+                    <tr><td>@T("Last change")</td><td>@(Version?.EngineSubject ?? "—")</td></tr>
+                    <tr><td>@T("Dashboard built")</td><td>@(Version?.BuiltAt ?? "—")</td></tr>
                 </tbody>
             </table>
         </div>
         <p class="small muted" style="margin:12px 0 0">
-            The engine is a git submodule. A daily job moves it to the latest <code>master</code>, runs the
-            bridge tests against the engine's published example cases (R1–R3, S1–S2) and redeploys only if they pass.
-            To update now: <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core.DashBoard/actions/workflows/build-deploy.yml" target="_blank" rel="noopener">Actions → build-test-deploy → Run workflow</a>.
+            @T("The engine is a git submodule. A daily job moves it to the latest") <code>master</code>@T(", runs the bridge tests against the engine's published example cases (R1–R3, S1–S2) and redeploys only if they pass. To update now:") <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core.DashBoard/actions/workflows/build-deploy.yml" target="_blank" rel="noopener">@T("Actions → build-test-deploy → Run workflow")</a>.
         </p>
         <div class="table-wrap" style="margin-top:12px">
         <table class="data">
-            <thead><tr><th>Assembly</th><th>Version</th></tr></thead>
+            <thead><tr><th>@T("Assembly")</th><th>@T("Version")</th></tr></thead>
             <tbody>
                 @foreach (var (module, version) in EngineCatalog.Modules())
                 {
@@ -86,52 +84,52 @@
 </div>
 
 <div class="grid cols-3" style="margin-top:16px">
-    <Card Title="Components">
-        <Aside>@EngineCatalog.ComponentNames.Count from the engine</Aside>
+    <Card Title="@T("Components")">
+        <Aside>@T("Engine components: {0}", EngineCatalog.ComponentNames.Count)</Aside>
         <ChildContent>
-            <div class="actions">@foreach (string c in EngineCatalog.ComponentNames) { <span class="tag">@c</span> }</div>
+            <div class="actions">@foreach (string c in EngineCatalog.ComponentNames) { <span class="tag">@T(EngineCatalog.Humanize(c))</span> }</div>
         </ChildContent>
     </Card>
-    <Card Title="Compressibility (Z) models">
-        <Aside>@EngineCatalog.CompressibilityModels.Count by composition, + γ routes</Aside>
+    <Card Title="@T("Compressibility (Z) models")">
+        <Aside>@T("Composition models: {0}, plus γ-based methods", EngineCatalog.CompressibilityModels.Count)</Aside>
         <ChildContent>
             <div class="actions">
-                @foreach (var z in EngineCatalog.CompressibilityModels) { <span class="tag">@EngineCatalog.Label(z)</span> }
+                @foreach (var z in EngineCatalog.CompressibilityModels) { <span class="tag">@T(EngineCatalog.Label(z))</span> }
                 <span class="tag">DAK · Sutton γ</span><span class="tag">DAK · Wichert-Aziz</span><span class="tag">CNGA</span>
             </div>
         </ChildContent>
     </Card>
-    <Card Title="Friction & flow equations">
+    <Card Title="@T("Friction & flow equations")">
         <ChildContent>
             <div class="actions">
-                @foreach (var f in EngineCatalog.FrictionModels) { <span class="tag">@EngineCatalog.Label(f)</span> }
-                <span class="tag">AGA drag factor Df</span>
-                <span class="tag ok">General Flow</span><span class="tag ok">Weymouth</span><span class="tag ok">Panhandle A</span><span class="tag ok">Panhandle B</span>
+                @foreach (var f in EngineCatalog.FrictionModels) { <span class="tag">@T(EngineCatalog.Label(f))</span> }
+                <span class="tag">@T("AGA drag factor Df")</span>
+                <span class="tag ok">@T("General Flow")</span><span class="tag ok">Weymouth</span><span class="tag ok">Panhandle A</span><span class="tag ok">Panhandle B</span>
             </div>
         </ChildContent>
     </Card>
-    <Card Title="Station planning">
+    <Card Title="@T("Station planning")">
         <div class="actions">
-            <span class="tag">Method 1 · maximum spacing</span><span class="tag">Method 2 · equal ratios</span>
-            <span class="tag">Station count vs power</span><span class="tag">MAOP / velocity checks</span>
+            <span class="tag">@T("Method 1 · maximum spacing")</span><span class="tag">@T("Method 2 · equal ratios")</span>
+            <span class="tag">@T("Station count vs power")</span><span class="tag">@T("MAOP / velocity checks")</span>
         </div>
-        <p class="small muted" style="margin:10px 0 0">Optimisation methods (minimum power, minimum cost, DP over candidate sites) are planned in the engine and not yet available.</p>
+        <p class="small muted" style="margin:10px 0 0">@T("Optimisation methods (minimum power, minimum cost, DP over candidate sites) are planned in the engine and not yet available.")</p>
     </Card>
-    <Card Title="Line pipe & code factors">
+    <Card Title="@T("Line pipe & code factors")">
         <div class="actions">
             @foreach (var g in EngineCatalog.PipeGrades) { <span class="tag">@g.Name</span> }
-            @foreach (var c in EngineCatalog.LocationClasses) { <span class="tag">@EngineCatalog.Label(c)</span> }
+            @foreach (var c in EngineCatalog.LocationClasses) { <span class="tag">@T(EngineCatalog.Label(c))</span> }
         </div>
     </Card>
-    <Card Title="Open items in the engine">
+    <Card Title="@T("Open items in the engine")">
         <ChildContent>
             <ul class="notes" style="margin:-14px">
                 @foreach (var item in EngineCatalog.PendingReviewItems())
                 {
-                    <li><b>@item.Item</b> <code>@item.Member</code> — @item.Reason</li>
+                    <li><b>@T(item.Item)</b> <code>@item.Member</code> — @T(item.Reason)</li>
                 }
-                <li>Station energy consumption awaits the machinery library (drivers, efficiencies, fuel); the planner reports isentropic power.</li>
-                <li>Pipe flow is steady and isothermal at the flowing temperature.</li>
+                <li>@T("Station energy consumption awaits the machinery library (drivers, efficiencies, fuel); the planner reports isentropic power.")</li>
+                <li>@T("Pipe flow is steady and isothermal at the flowing temperature.")</li>
             </ul>
         </ChildContent>
     </Card>

@@ -4,13 +4,13 @@
 <div class="chart-viewport" role="region" aria-label="@Title" tabindex="0">
 <svg class="chart" viewBox="0 0 @W @H" role="img" aria-label="@Title">
     @if (!string.IsNullOrEmpty(Title)) { <title>@Title</title> }
-    <rect x="@L" y="@T" width="@(W - L - R)" height="@(H - T - B)" fill="#fff" />
+    <rect x="@L" y="@Top" width="@(W - L - R)" height="@(H - Top - B)" fill="#fff" />
 
     @* grid + ticks *@
     @foreach (var (v, major) in _xTicks)
     {
         <g>
-            <line class="grid @(major ? "major" : "")" x1="@Fmt.S(Px(v))" x2="@Fmt.S(Px(v))" y1="@T" y2="@(H - B)" />
+            <line class="grid @(major ? "major" : "")" x1="@Fmt.S(Px(v))" x2="@Fmt.S(Px(v))" y1="@Top" y2="@(H - B)" />
             @if (major)
             {
                 <g><text class="tick" x="@Fmt.S(Px(v))" y="@(H - B + 16)" text-anchor="middle">@TickLabel(v, LogX)</text></g>
@@ -29,11 +29,11 @@
     }
 
     <line class="axis" x1="@L" x2="@(W - R)" y1="@(H - B)" y2="@(H - B)" />
-    <line class="axis" x1="@L" x2="@L" y1="@T" y2="@(H - B)" />
+    <line class="axis" x1="@L" x2="@L" y1="@Top" y2="@(H - B)" />
     <g><text class="alabel" x="@((L + W - R) / 2)" y="@(H - 6)" text-anchor="middle">@XLabel</text></g>
-    <g><text class="alabel" transform="translate(14 @((T + H - B) / 2)) rotate(-90)" text-anchor="middle">@YLabel</text></g>
+    <g><text class="alabel" transform="translate(14 @((Top + H - B) / 2)) rotate(-90)" text-anchor="middle">@YLabel</text></g>
 
-    <defs><clipPath id="@_clip"><rect x="@L" y="@T" width="@(W - L - R)" height="@(H - T - B)" /></clipPath></defs>
+    <defs><clipPath id="@_clip"><rect x="@L" y="@Top" width="@(W - L - R)" height="@(H - Top - B)" /></clipPath></defs>
     <g clip-path="@($"url(#{_clip})")">
         @foreach (var s in Series.Where(s => s.Area))
         {
@@ -55,21 +55,21 @@
         {
             <g>
                 <line x1="@L" x2="@(W - R)" y1="@Fmt.S(Py(h.Y))" y2="@Fmt.S(Py(h.Y))" stroke="@h.Color" stroke-width="1.5" stroke-dasharray="@(h.Dashed ? "5 4" : "none")" />
-                <text x="@(W - R - 4)" y="@Fmt.S(Py(h.Y) - 5)" text-anchor="end" font-size="11" fill="@h.Color">@h.Label</text>
+                <text x="@(W - R - 4)" y="@Fmt.S(Py(h.Y) - 5)" text-anchor="end" font-size="11" fill="@h.Color">@T(h.Label)</text>
             </g>
         }
         @foreach (var v in VLines ?? Array.Empty<ChartVLine>())
         {
             <g>
-                <line x1="@Fmt.S(Px(v.X))" x2="@Fmt.S(Px(v.X))" y1="@T" y2="@(H - B)" stroke="@v.Color" stroke-width="1.2" stroke-dasharray="@(v.Dashed ? "4 4" : "none")" />
-                <text x="@Fmt.S(Px(v.X) + 4)" y="@(T + 12)" font-size="11" font-weight="700" fill="@v.Color">@v.Label</text>
+                <line x1="@Fmt.S(Px(v.X))" x2="@Fmt.S(Px(v.X))" y1="@Top" y2="@(H - B)" stroke="@v.Color" stroke-width="1.2" stroke-dasharray="@(v.Dashed ? "4 4" : "none")" />
+                <text x="@Fmt.S(Px(v.X) + 4)" y="@(Top + 12)" font-size="11" font-weight="700" fill="@v.Color">@T(v.Label)</text>
             </g>
         }
         @foreach (var p in Points ?? Array.Empty<ChartPoint>())
         {
             <g>
                 <circle cx="@Fmt.S(Px(p.X))" cy="@Fmt.S(Py(p.Y))" r="6" fill="@p.Color" stroke="#fff" stroke-width="2" />
-                <text x="@Fmt.S(Px(p.X) + 9)" y="@Fmt.S(Py(p.Y) - 8)" font-size="12" font-weight="700" fill="@p.Color">@p.Label</text>
+                <text x="@Fmt.S(Px(p.X) + 9)" y="@Fmt.S(Py(p.Y) - 8)" font-size="12" font-weight="700" fill="@p.Color">@T(p.Label)</text>
             </g>
         }
     </g>
@@ -80,7 +80,7 @@
     <div class="legend">
         @foreach (var s in Series.Where(s => s.InLegend))
         {
-            <span><i class="@(s.Dashed ? "dash" : "")" style="background:@s.Color;color:@s.Color"></i>@s.Name</span>
+            <span><i class="@(s.Dashed ? "dash" : "")" style="background:@s.Color;color:@s.Color"></i>@T(s.Name)</span>
         }
     </div>
 }
@@ -103,7 +103,7 @@
     [Parameter] public int H { get; set; } = 320;
     [Parameter] public bool ShowLegend { get; set; } = true;
 
-    private const int L = 62, R = 14, T = 12, B = 42;
+    private const int L = 62, R = 14, Top = 12, B = 42;
     private readonly string _clip = "c" + Guid.NewGuid().ToString("N")[..8];
     private double _x0, _x1, _y0, _y1;
     private List<(double, bool)> _xTicks = new(), _yTicks = new();
@@ -133,7 +133,7 @@
 
     private double Px(double x) => L + (Tr(x, LogX) - _x0) / (_x1 - _x0) * (W - L - R);
 
-    private double Py(double y) => H - B - (Tr(y, LogY) - _y0) / (_y1 - _y0) * (H - T - B);
+    private double Py(double y) => H - B - (Tr(y, LogY) - _y0) / (_y1 - _y0) * (H - Top - B);
 
     /// <summary>Domain in transformed units and tick values in data units.</summary>
     private static (double, double, List<(double, bool)>) Axis(List<double> values, double? min, double? max, bool log)

@@ -3,7 +3,7 @@
     <ul class="notes @(Info ? "info" : "")">
         @foreach (string w in Items)
         {
-            <li>@w</li>
+            <li>@Diagnostic(w)</li>
         }
     </ul>
 }

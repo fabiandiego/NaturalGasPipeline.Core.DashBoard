@@ -1,1 +1,19 @@
-<MainLayout />
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+<CascadingValue Value="_russian">
+    <MainLayout OnLanguageSwitch="SwitchLanguage" />
+</CascadingValue>
+
+@code {
+    private bool _russian;
+
+    protected override void OnInitialized() =>
+        _russian = ((IJSInProcessRuntime)JS).Invoke<bool>("dashboardLanguage.isRussian");
+
+    private void SwitchLanguage()
+    {
+        _russian = !_russian;
+        ((IJSInProcessRuntime)JS).InvokeVoid("dashboardLanguage.setRussian", _russian);
+    }
+}

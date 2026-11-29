@@ -5,7 +5,7 @@
     <select id="@_id" @onchange="OnChange">
         @foreach (TEnum v in Values)
         {
-            <option value="@v.ToString()" selected="@(v.Equals(Value))">@(Display?.Invoke(v) ?? EngineCatalog.Label(v))</option>
+            <option value="@v.ToString()" selected="@(v.Equals(Value))">@T(Display?.Invoke(v) ?? EngineCatalog.Label(v))</option>
         }
     </select>
 </div>

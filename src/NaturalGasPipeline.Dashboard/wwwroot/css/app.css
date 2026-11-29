@@ -63,6 +63,7 @@ code, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 }
 .engine-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #4cd38a; box-shadow: 0 0 0 3px rgba(76,211,138,.2); }
 .engine-chip a { color: #fff; }
+.language-switch { min-height: 44px; min-width: 88px; }
 
 .tabs {
   width: 100%; display: flex; gap: 2px; flex-wrap: wrap;
@@ -88,7 +89,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 20px; }
 .cols-2 { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
 .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cols-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 1000px) { .cols-2, .cols-3, .cols-even { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .cols-2, .cols-3, .cols-even { grid-template-columns: minmax(0, 1fr); } }
 .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 .card {

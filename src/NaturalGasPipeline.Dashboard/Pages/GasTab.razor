@@ -2,55 +2,55 @@
 @implements IDisposable
 
 <div class="page-head">
-    <h1>Q1 · Gas properties</h1>
-    <p>Composition in mole %. Everything below is computed by the engine's Thermodynamics module at the state (P, T); the same gas is used by the other tabs.</p>
+    <h1>@T("Q1 · Gas properties")</h1>
+    <p>@T("Composition in mole %. Everything below is computed by the engine's Thermodynamics module at the state (P, T); the same gas is used by the other tabs.")</p>
 </div>
 <details class="calculation-help">
-    <summary>How to use this calculator</summary>
-    <p>Start with a preset or enter a composition. Set pressure and temperature in the State section. Valid edits update results when you leave the field. The other calculators share this gas composition and its base conditions.</p>
+    <summary>@T("How to use this calculator")</summary>
+    <p>@T("Start with a preset or enter a composition. Set pressure and temperature in the State section. Valid edits update results when you leave the field. The other calculators share this gas composition and its base conditions.")</p>
 </details>
 
 
 <div class="grid cols-2">
     <div class="stack">
-        <Card Title="Composition">
+        <Card Title="@T("Composition")">
             <Aside>Σ = <span class="num @(Math.Abs(S.Gas.Total - 100) > 1e-4 ? "bad" : "")">@Fmt.N(S.Gas.Total, 4)</span> %</Aside>
             <ChildContent>
                 <div class="actions" style="margin-bottom:10px">
                     <div class="field" style="flex:1">
-                        <label for="gas-preset">Load gas preset</label>
+                        <label for="gas-preset">@T("Load gas preset")</label>
                         <select id="gas-preset" @key="_compositionRevision" @onchange="LoadPreset">
-                            <option value="">— choose —</option>
+                            <option value="">@T("— choose —")</option>
                             @foreach (var g in Presets.Gases())
                             {
-                                <option value="@g.Id">@g.Title</option>
+                                <option value="@g.Id">@T(g.Title)</option>
                             }
                         </select>
                     </div>
-                    <button class="btn ghost sm" style="align-self:end" @onclick="Normalize">Normalise to 100 %</button>
+                    <button class="btn ghost sm" style="align-self:end" @onclick="Normalize">@T("Normalise to 100 %")</button>
                 </div>
                 @if (_previousComposition is not null)
                 {
-                    <button class="btn ghost sm composition-help" @onclick="UndoComposition">Undo @_compositionAction</button>
+                    <button class="btn ghost sm composition-help" @onclick="UndoComposition">@T(_compositionAction)</button>
                 }
                 <p class="small muted composition-help">
-                    Enter mole percentages that total 100%. Use <strong>Normalise to 100%</strong> to rescale the current mixture.
+                    @T("Enter mole percentages that total 100%. Use") <strong>@T("Normalise to 100%")</strong> @T("to rescale the current mixture.")
                 </p>
                 @if (Math.Abs(S.Gas.Total - 100) > 1e-4)
                 {
                     <p class="field-error composition-help" role="status">
-                        The composition totals @Fmt.N(S.Gas.Total, 4)%. Adjust the percentages or normalise the mixture to 100%.
+                        @T("The composition totals {0}%. Adjust the percentages or normalise the mixture to 100%.", Fmt.N(S.Gas.Total, 4))
                     </p>
                 }
                 <div class="table-wrap">
                     <table class="data">
-                        <thead><tr><th>Component</th><th class="num">mol %</th></tr></thead>
+                        <thead><tr><th>@T("Component")</th><th class="num">@T("mol %")</th></tr></thead>
                         <tbody>
                             @foreach (var c in S.Gas.Components)
                             {
                                 <tr @key="(c, _compositionRevision)">
-                                    <th scope="row">@EngineCatalog.Humanize(c.Name)</th>
-                                    <td class="num"><NumField Label="@EngineCatalog.Humanize(c.Name)" Unit="mol %" HideLabel="true" Minimum="0" @bind-Value="c.Percent" @bind-Value:after="CompositionEdited" /></td>
+                                    <th scope="row">@T(EngineCatalog.Humanize(c.Name))</th>
+                                    <td class="num"><NumField Label="@T(EngineCatalog.Humanize(c.Name))" Unit="@T("mol %")" HideLabel="true" Minimum="0" @bind-Value="c.Percent" @bind-Value:after="CompositionEdited" /></td>
                                 </tr>
                             }
                         </tbody>
@@ -58,14 +58,14 @@
                 </div>
             </ChildContent>
         </Card>
-        <Card Title="State">
+        <Card Title="@T("State")">
             <div class="form">
-                <NumField Label="Pressure" Unit="MPa(a)" @bind-Value="S.GasPressureMPa" @bind-Value:after="Recalc" />
-                <NumField Label="Temperature" Unit="°C" @bind-Value="S.GasTemperatureC" @bind-Value:after="Recalc" />
-                <EnumField TEnum="CompressibilityModelType" Class="full" Label="Z model for density / viscosity" Values="EngineCatalog.CompressibilityModels" @bind-Value="S.GasModel" @bind-Value:after="Recalc" />
-                <div class="section-label">Standard (base) conditions</div>
-                <NumField Label="T std" Unit="°C" @bind-Value="S.Standard.TemperatureC" @bind-Value:after="Recalc" />
-                <NumField Label="P std" Unit="kPa" @bind-Value="S.Standard.PressureKPa" @bind-Value:after="Recalc" />
+                <NumField Label="@T("Pressure")" Unit="@T("MPa(a)")" @bind-Value="S.GasPressureMPa" @bind-Value:after="Recalc" />
+                <NumField Label="@T("Temperature")" Unit="°C" @bind-Value="S.GasTemperatureC" @bind-Value:after="Recalc" />
+                <EnumField TEnum="CompressibilityModelType" Class="full" Label="@T("Z model for density / viscosity")" Values="EngineCatalog.CompressibilityModels" @bind-Value="S.GasModel" @bind-Value:after="Recalc" />
+                <div class="section-label">@T("Standard (base) conditions")</div>
+                <NumField Label="@T("T std")" Unit="°C" @bind-Value="S.Standard.TemperatureC" @bind-Value:after="Recalc" />
+                <NumField Label="@T("P std")" Unit="@T("kPa")" @bind-Value="S.Standard.PressureKPa" @bind-Value:after="Recalc" />
             </div>
         </Card>
     </div>
@@ -73,48 +73,48 @@
     <div class="stack">
         @if (_error is not null)
         {
-            <CalculationError Message="@_error" Recovery="Check the composition total and state inputs. Results update when you leave a corrected field." />
+            <CalculationError Message="@_error" Recovery="@T("Check the composition total and state inputs. Results update when you leave a corrected field.")" />
         }
         @if (_a is not null)
         {
             var a = _a;
             <section class="card">
                 <div class="kpis">
-                    <div class="kpi hl"><div class="k">Z (@a.SelectedModel)</div><div class="v">@Fmt.N(a.Z, 5)</div></div>
-                    <div class="kpi"><div class="k">Density ρ</div><div class="v">@Fmt.N(a.DensityKgM3, 2)<small>kg/m³</small></div></div>
-                    <div class="kpi"><div class="k">Viscosity μ (LGE)</div><div class="v">@Fmt.N(a.ViscosityMicroPaS, 2)<small>µPa·s</small></div></div>
-                    <div class="kpi"><div class="k">Molar mass M</div><div class="v">@Fmt.N(a.MolarMassGPerMol, 3)<small>g/mol</small></div></div>
-                    <div class="kpi"><div class="k">Specific gravity γ</div><div class="v">@Fmt.N(a.SpecificGravity, 4)</div></div>
-                    <div class="kpi"><div class="k">ρ at standard conditions</div><div class="v">@Fmt.N(a.StandardDensityKgM3, 4)<small>kg/m³</small></div></div>
+                    <div class="kpi hl"><div class="k">Z (@T(a.SelectedModel))</div><div class="v">@Fmt.N(a.Z, 5)</div></div>
+                    <div class="kpi"><div class="k">@T("Density ρ")</div><div class="v">@Fmt.N(a.DensityKgM3, 2)<small>@T("kg/m³")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Viscosity μ (LGE)")</div><div class="v">@Fmt.N(a.ViscosityMicroPaS, 2)<small>@T("µPa·s")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Molar mass M")</div><div class="v">@Fmt.N(a.MolarMassGPerMol, 3)<small>@T("g/mol")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Specific gravity γ")</div><div class="v">@Fmt.N(a.SpecificGravity, 4)</div></div>
+                    <div class="kpi"><div class="k">@T("ρ at standard conditions")</div><div class="v">@Fmt.N(a.StandardDensityKgM3, 4)<small>@T("kg/m³")</small></div></div>
                 </div>
             </section>
 
-            <Card Title="Calculation flow" Flush="true">
-                <Aside>engine: GasMixture → PseudoCriticalProperties → ICompressibilityModel → GasState</Aside>
+            <Card Title="@T("Calculation flow")" Flush="true">
+                <Aside>@T("engine: GasMixture → PseudoCriticalProperties → ICompressibilityModel → GasState")</Aside>
                 <ChildContent>
                     <FlowChain Nodes="@GasFlow(a)" />
                 </ChildContent>
             </Card>
 
-            <Card Title="Compressibility factor Z at the state" Flush="true">
-                <Aside>@Fmt.N(S.GasPressureMPa, 2) MPa(a), @Fmt.N(S.GasTemperatureC, 1) °C · deviation vs AGA8-DC92</Aside>
+            <Card Title="@T("Compressibility factor Z at the state")" Flush="true">
+                <Aside>@T("{0} MPa(a), {1} °C · deviation vs AGA8-DC92", Fmt.N(S.GasPressureMPa, 2), Fmt.N(S.GasTemperatureC, 1))</Aside>
                 <ChildContent>
                     <div class="table-wrap">
                         <table class="data">
-                            <thead><tr><th>Model</th><th>Basis</th><th class="num">Z</th><th class="num">Δ vs AGA8</th><th>Validated range</th></tr></thead>
+                            <thead><tr><th>@T("Model")</th><th>@T("Basis")</th><th class="num">Z</th><th class="num">@T("Δ vs AGA8")</th><th>@T("Validated range")</th></tr></thead>
                             <tbody>
                                 @foreach (var r in a.ZTable)
                                 {
                                     <tr class="@(r.Model == a.SelectedModel ? "sel" : "")">
-                                        <td>@r.Model</td>
-                                        <td class="muted">@r.Basis</td>
+                                        <td>@T(r.Model)</td>
+                                        <td class="muted">@T(r.Basis)</td>
                                         <td class="num">@(r.Z is double z ? Fmt.N(z, 5) : "—")</td>
                                         <td class="num">@(r.DeviationFromAga8Percent is double d ? (d >= 0 ? "+" : "") + Fmt.N(d, 2) + " %" : "")</td>
                                         <td>
-                                            @if (r.Error is not null) { <span class="tag bad" title="@r.Error">error</span> }
-                                            else if (r.WithinValidatedRange == true) { <span class="tag ok">inside</span> }
-                                            else if (r.WithinValidatedRange == false) { <span class="tag warn">outside</span> }
-                                            else { <span class="tag">n/a</span> }
+                                            @if (r.Error is not null) { <span class="tag bad" title="@Diagnostic(r.Error)">@T("error")</span> }
+                                            else if (r.WithinValidatedRange == true) { <span class="tag ok">@T("inside")</span> }
+                                            else if (r.WithinValidatedRange == false) { <span class="tag warn">@T("outside")</span> }
+                                            else { <span class="tag">@T("n/a")</span> }
                                         </td>
                                     </tr>
                                 }
@@ -125,45 +125,45 @@
             </Card>
 
             <div class="grid cols-even">
-                <Card Title="Z(P) isotherm, every model" Flush="true">
-                    <Sheet Code="G-01" Title="Z vs pressure">
-                        <Chart Series="@ZSeries(a.ZCurves)" XLabel="Pressure P [MPa(a)]" YLabel="Z [–]" XMin="0" W="460" H="340"
+                <Card Title="@T("Z(P) isotherm, every model")" Flush="true">
+                    <Sheet Code="G-01" Title="@T("Z vs pressure")">
+                        <Chart Series="@ZSeries(a.ZCurves)" XLabel="@T("Pressure P [MPa(a)]")" YLabel="Z [–]" XMin="0" W="460" H="340"
                                Points="@(new[] { new ChartPoint(S.GasPressureMPa, a.Z, "state", Palette.Navy) })" />
                     </Sheet>
                 </Card>
-                <Card Title="Deviation from AGA8-DC92" Flush="true">
+                <Card Title="@T("Deviation from AGA8-DC92")" Flush="true">
                     <Sheet Code="G-02" Title="(Z − Z_AGA8) / Z_AGA8">
-                        <Chart Series="@ZSeries(a.DeviationCurves)" XLabel="Pressure P [MPa(a)]" YLabel="Deviation [%] (ideal gas omitted)" XMin="0" W="460" H="340"
+                        <Chart Series="@ZSeries(a.DeviationCurves)" XLabel="@T("Pressure P [MPa(a)]")" YLabel="@T("Deviation [%] (ideal gas omitted)")" XMin="0" W="460" H="340"
                                HLines="@(new[] { new ChartHLine(5, "+5 % (Papay acceptance vs DAK)", Palette.Red), new ChartHLine(-5, "−5 %", Palette.Red) })" />
                     </Sheet>
                 </Card>
             </div>
 
-            <Card Title="AGA8-DC92 normal range" Flush="true">
-                <Aside>two independent parts, as the engine checks them</Aside>
+            <Card Title="@T("AGA8-DC92 normal range")" Flush="true">
+                <Aside>@T("two independent parts, as the engine checks them")</Aside>
                 <ChildContent>
-                    <div class="table-wrap" tabindex="0" role="region" aria-label="AGA8 model range">
+                    <div class="table-wrap" tabindex="0" role="region" aria-label="@T("AGA8 model range")">
                         <table class="data">
                             <tbody>
                                 <tr>
-                                    <td>Pressure and temperature (checked at every state)</td>
+                                    <td>@T("Pressure and temperature (checked at every state)")</td>
                                     <td>@{ var agaRow = a.ZTable.FirstOrDefault(r => r.Model.StartsWith("AGA8")); }
-                                        @if (agaRow?.WithinValidatedRange == true) { <span class="tag ok">inside</span> }
-                                        else if (agaRow?.WithinValidatedRange == false) { <span class="tag warn">outside</span> }
-                                        else { <span class="tag">n/a</span> }
+                                        @if (agaRow?.WithinValidatedRange == true) { <span class="tag ok">@T("inside")</span> }
+                                        else if (agaRow?.WithinValidatedRange == false) { <span class="tag warn">@T("outside")</span> }
+                                        else { <span class="tag">@T("n/a")</span> }
                                     </td>
-                                    <td class="muted small">17–143 °F (264.8–334.8 K), P ≤ 1750 psia (12.07 MPa)</td>
+                                    <td class="muted small">@T("17–143 °F (264.8–334.8 K), P ≤ 1750 psia (12.07 MPa)")</td>
                                 </tr>
                                 <tr>
-                                    <td>Composition (property of the gas)</td>
+                                    <td>@T("Composition (property of the gas)")</td>
                                     <td>
-                                        @if (a.Aga8CompositionInNormalRange == true) { <span class="tag ok">inside</span> }
-                                        else if (a.Aga8CompositionInNormalRange == false) { <span class="tag warn">outside</span> }
-                                        else { <span class="tag">n/a</span> }
+                                        @if (a.Aga8CompositionInNormalRange == true) { <span class="tag ok">@T("inside")</span> }
+                                        else if (a.Aga8CompositionInNormalRange == false) { <span class="tag warn">@T("outside")</span> }
+                                        else { <span class="tag">@T("n/a")</span> }
                                     </td>
                                     <td class="muted small">
-                                        @if (a.Aga8CompositionViolations.Count > 0) { @string.Join("; ", a.Aga8CompositionViolations) }
-                                        else { <span>CH₄ ≥ 45, N₂ ≤ 50, CO₂ ≤ 30, C₂H₆ ≤ 10, C₃H₈ ≤ 4, butanes ≤ 1, H₂S ≤ 0.02 mol % …</span> }
+                                        @if (a.Aga8CompositionViolations.Count > 0) { @string.Join("; ", a.Aga8CompositionViolations.Select(Diagnostic)) }
+                                        else { <span>@T("CH₄ ≥ 45, N₂ ≤ 50, CO₂ ≤ 30, C₂H₆ ≤ 10, C₃H₈ ≤ 4, butanes ≤ 1, H₂S ≤ 0.02 mol % …")</span> }
                                     </td>
                                 </tr>
                             </tbody>
@@ -172,25 +172,25 @@
                 </ChildContent>
             </Card>
 
-            <Card Title="Pseudo-critical properties" Flush="true">
-                <div class="table-wrap" tabindex="0" role="region" aria-label="Pseudo-critical properties">
+            <Card Title="@T("Pseudo-critical properties")" Flush="true">
+                <div class="table-wrap" tabindex="0" role="region" aria-label="@T("Pseudo-critical properties")">
                     <table class="data">
-                        <thead><tr><th>Method</th><th class="num">Tpc [K]</th><th class="num">Ppc [MPa]</th><th class="num">Tpr</th><th class="num">Ppr</th><th>Note</th></tr></thead>
+                        <thead><tr><th>@T("Method")</th><th class="num">@T("Tpc [K]")</th><th class="num">@T("Ppc [MPa]")</th><th class="num">Tpr</th><th class="num">Ppr</th><th>@T("Note")</th></tr></thead>
                         <tbody>
-                            <tr><td>Kay (molar average)</td><td class="num">@Fmt.N(a.KayTpcK, 2)</td><td class="num">@Fmt.N(a.KayPpcMPa, 4)</td><td class="num">@Fmt.N(a.ReducedTemperature, 4)</td><td class="num">@Fmt.N(a.ReducedPressure, 4)</td><td class="muted">used by DAK, Hall-Yarborough, Papay</td></tr>
-                            <tr><td>Sutton (1985), from γ</td><td class="num">@Fmt.N(a.SuttonTpcK, 2)</td><td class="num">@Fmt.N(a.SuttonPpcMPa, 4)</td><td class="num">@(a.SuttonTpcK is double st ? Fmt.N((S.GasTemperatureC + 273.15) / st, 4) : "—")</td><td class="num">@(a.SuttonPpcMPa is double sp ? Fmt.N(S.GasPressureMPa / sp, 4) : "—")</td><td>@if (a.SuttonInRange) { <span class="tag ok">γ in range</span> } else { <span class="tag warn">γ outside range</span> }</td></tr>
+                            <tr><td>@T("Kay (molar average)")</td><td class="num">@Fmt.N(a.KayTpcK, 2)</td><td class="num">@Fmt.N(a.KayPpcMPa, 4)</td><td class="num">@Fmt.N(a.ReducedTemperature, 4)</td><td class="num">@Fmt.N(a.ReducedPressure, 4)</td><td class="muted">@T("used by DAK, Hall-Yarborough, Papay")</td></tr>
+                            <tr><td>@T("Sutton (1985), from γ")</td><td class="num">@Fmt.N(a.SuttonTpcK, 2)</td><td class="num">@Fmt.N(a.SuttonPpcMPa, 4)</td><td class="num">@(a.SuttonTpcK is double st ? Fmt.N((S.GasTemperatureC + 273.15) / st, 4) : "—")</td><td class="num">@(a.SuttonPpcMPa is double sp ? Fmt.N(S.GasPressureMPa / sp, 4) : "—")</td><td>@if (a.SuttonInRange) { <span class="tag ok">@T("γ in range")</span> } else { <span class="tag warn">@T("γ outside range")</span> }</td></tr>
                             @if (a.WichertAzizTpcK is double wt)
                             {
-                                <tr><td>Kay + Wichert-Aziz (CO₂, H₂S)</td><td class="num">@Fmt.N(wt, 2)</td><td class="num">@Fmt.N(a.WichertAzizPpcMPa, 4)</td><td class="num">@Fmt.N((S.GasTemperatureC + 273.15) / wt, 4)</td><td class="num">@(a.WichertAzizPpcMPa is double wp ? Fmt.N(S.GasPressureMPa / wp, 4) : "—")</td><td class="muted">sour / acid gas correction</td></tr>
+                                <tr><td>@T("Kay + Wichert-Aziz (CO₂, H₂S)")</td><td class="num">@Fmt.N(wt, 2)</td><td class="num">@Fmt.N(a.WichertAzizPpcMPa, 4)</td><td class="num">@Fmt.N((S.GasTemperatureC + 273.15) / wt, 4)</td><td class="num">@(a.WichertAzizPpcMPa is double wp ? Fmt.N(S.GasPressureMPa / wp, 4) : "—")</td><td class="muted">@T("sour / acid gas correction")</td></tr>
                             }
                         </tbody>
                     </table>
                 </div>
-                <p class="small muted" style="margin:8px 14px 12px">γ uses @a.AirBasis. Z at standard conditions (@a.SelectedModel): @Fmt.N(a.ZStandard, 6).</p>
+                <p class="small muted" style="margin:8px 14px 12px">@T("γ uses {0}. Z at standard conditions ({1}): {2}.", T(a.AirBasis), T(a.SelectedModel), Fmt.N(a.ZStandard, 6))</p>
             </Card>
 
-            <Card Title="Warnings" Flush="true">
-                <Notes Items="a.Warnings" Empty="No warnings from the engine." />
+            <Card Title="@T("Warnings")" Flush="true">
+                <Notes Items="a.Warnings" Empty="@T("No warnings from the engine.")" />
             </Card>
         }
     </div>
@@ -257,7 +257,7 @@
     private void Normalize()
     {
         if (S.Gas.Total <= 0 || Math.Abs(S.Gas.Total - 100) <= 1e-4) return;
-        RememberComposition("normalisation");
+        RememberComposition("Undo normalisation");
         S.Gas.Normalize();
         ApplyCompositionChange();
     }
@@ -266,7 +266,7 @@
     {
         var g = Presets.Gases().FirstOrDefault(x => x.Id == e.Value?.ToString());
         if (g.Composition is null) return;
-        RememberComposition("preset");
+        RememberComposition("Undo preset");
         S.Gas.Set(g.Composition);
         ApplyCompositionChange();
     }
@@ -284,13 +284,13 @@
 
     private IReadOnlyList<FlowChain.Node> GasFlow(GasAnalysis a) => new FlowChain.Node[]
     {
-        new("Composition", "xᵢ, Σxᵢ = 1", $"{S.Gas.Components.Count(c => c.Percent > 0)} components"),
-        new("Molar mass", "M = Σ xᵢ·Mᵢ", $"{Fmt.N(a.MolarMassGPerMol, 3)} g/mol"),
+        new("Composition", "xᵢ, Σxᵢ = 1", T("Nonzero components: {0}", S.Gas.Components.Count(c => c.Percent > 0))),
+        new("Molar mass", "M = Σ xᵢ·Mᵢ", $"{Fmt.N(a.MolarMassGPerMol, 3)} {T("g/mol")}"),
         new("Gravity", "γ = M / M_air", Fmt.N(a.SpecificGravity, 4)),
-        new("Pseudo-critical (Kay)", "Tpc = Σ xᵢ·Tcᵢ, Ppc = Σ xᵢ·Pcᵢ", $"{Fmt.N(a.KayTpcK, 1)} K · {Fmt.N(a.KayPpcMPa, 3)} MPa"),
+        new("Pseudo-critical (Kay)", "Tpc = Σ xᵢ·Tcᵢ, Ppc = Σ xᵢ·Pcᵢ", $"{Fmt.N(a.KayTpcK, 1)} K · {Fmt.N(a.KayPpcMPa, 3)} {T("MPa")}"),
         new("Reduced state", "Tpr = T/Tpc, Ppr = P/Ppc", $"{Fmt.N(a.ReducedTemperature, 3)} · {Fmt.N(a.ReducedPressure, 3)}"),
         new("Compressibility", a.SelectedModel, $"Z = {Fmt.N(a.Z, 5)}"),
-        new("Density", "ρ = P·M / (Z·R·T)", $"{Fmt.N(a.DensityKgM3, 2)} kg/m³"),
-        new("Viscosity", "Lee-Gonzalez-Eakin μ(T, ρ, M)", $"{Fmt.N(a.ViscosityMicroPaS, 2)} µPa·s", true)
+        new("Density", "ρ = P·M / (Z·R·T)", $"{Fmt.N(a.DensityKgM3, 2)} {T("kg/m³")}"),
+        new("Viscosity", "Lee-Gonzalez-Eakin μ(T, ρ, M)", $"{Fmt.N(a.ViscosityMicroPaS, 2)} {T("µPa·s")}", true)
     };
 }

@@ -9,9 +9,9 @@
             <div class="flow-arrow" aria-hidden="true"></div>
         }
         <div class="flow-node @(n.Output ? "out" : "")">
-            <div class="t">@n.Title</div>
-            @if (!string.IsNullOrEmpty(n.Formula)) { <div class="f">@n.Formula</div> }
-            @if (!string.IsNullOrEmpty(n.Result)) { <div class="r">@n.Result</div> }
+            <div class="t">@T(n.Title)</div>
+            @if (!string.IsNullOrEmpty(n.Formula)) { <div class="f">@T(n.Formula)</div> }
+            @if (!string.IsNullOrEmpty(n.Result)) { <div class="r">@T(n.Result)</div> }
         </div>
     }
 </div>

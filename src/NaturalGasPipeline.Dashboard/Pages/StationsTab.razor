@@ -1,108 +1,108 @@
 @inject AppState S
 
 <div class="page-head">
-    <h1>Q3 · Compressor station planning</h1>
-    <p>Stations placed on a surveyed terrain profile by the engine's <code>CompressorStationPlanner</code>: marching along the route from A or back from B, with the pressure criteria below. Station power is isentropic (η = 1), the minimum any machine needs.</p>
+    <h1>@T("Q3 · Compressor station planning")</h1>
+    <p>@T("Stations placed on a surveyed terrain profile by the engine's") <code>CompressorStationPlanner</code>@T(": marching along the route from A or back from B, with the pressure criteria below. Station power is isentropic (η = 1), the minimum any machine needs.")</p>
 </div>
 <details class="calculation-help">
-    <summary>How to use this calculator</summary>
-    <p>Start with an example or choose Custom route. Enter chainage and elevation in the route profile, then select Calculate station plan. A successful run makes station inputs available to Compressor Station.</p>
+    <summary>@T("How to use this calculator")</summary>
+    <p>@T("Start with an example or choose Custom route. Enter chainage and elevation in the route profile, then select Calculate station plan. A successful run makes station inputs available to Compressor Station.")</p>
 </details>
 
 
 <div class="grid cols-2">
     <div class="stack">
-        <Card Title="Case">
+        <Card Title="@T("Case")">
             <div class="field">
-                <label for="planner-case">Example case</label>
+                <label for="planner-case">@T("Example case")</label>
                 <select id="planner-case" disabled="@S.PlanRunning" @onchange="LoadCase">
                     @foreach (var c in Presets.Cases)
                     {
-                        <option value="@c.Id" selected="@(c.Id == S.CaseId)">@c.Title</option>
+                        <option value="@c.Id" selected="@(c.Id == S.CaseId)">@T(c.Title)</option>
                     }
-                    <option value="custom" selected="@(S.CaseId == "custom")">Custom route</option>
+                    <option value="custom" selected="@(S.CaseId == "custom")">@T("Custom route")</option>
                 </select>
             </div>
             @if (Presets.Cases.FirstOrDefault(c => c.Id == S.CaseId) is { } cs)
             {
-                <p class="small muted" style="margin:8px 0 0">Expected: @cs.ExpectedStations. Gas composition loaded into the Gas tab.</p>
+                <p class="small muted" style="margin:8px 0 0">@T("Expected: {0}. Gas composition loaded into the Gas tab.", T(cs.ExpectedStations))</p>
             }
         </Card>
 
-        <Card Title="Design basis">
+        <Card Title="@T("Design basis")">
             <div class="form">
-                <NumField Label="Standard flow Q" Unit="MMm³/d" @bind-Value="I.FlowMMm3PerDay" />
-                <NumField Label="Flowing temperature" Unit="°C" @bind-Value="I.FlowingTemperatureC" />
-                <NumField Label="Inlet pressure at A" Unit="MPa(a)" @bind-Value="I.InletPressureMPa" />
-                <NumField Label="Delivery pressure at B" Unit="MPa(a)" @bind-Value="I.DeliveryPressureMPa" />
-                <OptField Label="Station discharge" Unit="MPa(a)" Placeholder="= inlet" @bind-Value="I.StationDischargeMPa" />
-                <OptField Label="Minimum suction" Unit="MPa(a)" Placeholder="= delivery" @bind-Value="I.MinimumSuctionMPa" />
-                <OptField Label="MAOP" Unit="MPa(a)" Placeholder="not checked" @bind-Value="I.MaopMPa" />
-                <OptField Label="Velocity limit" Unit="m/s" Placeholder="not checked" @bind-Value="I.MaximumVelocityMs" />
-                <NumField Label="Internal diameter" Unit="mm" @bind-Value="I.InternalDiameterMm" />
-                <NumField Label="Roughness ε" Unit="mm" @bind-Value="I.RoughnessMm" />
-                <NumField Label="Heat-capacity ratio k" @bind-Value="I.HeatCapacityRatio" />
-                <NumField Label="Marching step" Unit="km" @bind-Value="I.StepKm" />
+                <NumField Label="@T("Standard flow Q")" Unit="@T("MMm³/d")" @bind-Value="I.FlowMMm3PerDay" />
+                <NumField Label="@T("Flowing temperature")" Unit="°C" @bind-Value="I.FlowingTemperatureC" />
+                <NumField Label="@T("Inlet pressure at A")" Unit="@T("MPa(a)")" @bind-Value="I.InletPressureMPa" />
+                <NumField Label="@T("Delivery pressure at B")" Unit="@T("MPa(a)")" @bind-Value="I.DeliveryPressureMPa" />
+                <OptField Label="@T("Station discharge")" Unit="@T("MPa(a)")" Placeholder="@T("= inlet")" @bind-Value="I.StationDischargeMPa" />
+                <OptField Label="@T("Minimum suction")" Unit="@T("MPa(a)")" Placeholder="@T("= delivery")" @bind-Value="I.MinimumSuctionMPa" />
+                <OptField Label="@T("MAOP")" Unit="@T("MPa(a)")" Placeholder="@T("not checked")" @bind-Value="I.MaopMPa" />
+                <OptField Label="@T("Velocity limit")" Unit="@T("m/s")" Placeholder="@T("not checked")" @bind-Value="I.MaximumVelocityMs" />
+                <NumField Label="@T("Internal diameter")" Unit="@T("mm")" @bind-Value="I.InternalDiameterMm" />
+                <NumField Label="@T("Roughness ε")" Unit="@T("mm")" @bind-Value="I.RoughnessMm" />
+                <NumField Label="@T("Heat-capacity ratio k")" @bind-Value="I.HeatCapacityRatio" />
+                <NumField Label="@T("Marching step")" Unit="@T("km")" @bind-Value="I.StepKm" />
             </div>
             <details class="advanced-inputs">
-                <summary>Method and models</summary>
+                <summary>@T("Method and models")</summary>
                 <div class="form">
-                <EnumField TEnum="PlacementChoice" Class="full" Label="Placement" Values="Placements" Display="PlacementLabel" @bind-Value="I.Placement" />
+                <EnumField TEnum="PlacementChoice" Class="full" Label="@T("Placement")" Values="Placements" Display="PlacementLabel" @bind-Value="I.Placement" />
                 @if (I.Placement == PlacementChoice.EqualRatio)
                 {
-                    <IntField Label="Number of stations N" Min="0" Max="40" @bind-Value="I.StationCount" />
+                    <IntField Label="@T("Number of stations N")" Min="0" Max="40" @bind-Value="I.StationCount" />
                 }
-                <IntField Label="Extra counts in comparison" Min="0" Max="8" @bind-Value="I.AdditionalStations" />
-                <EnumField TEnum="CompressibilityModelType" Class="full" Label="Z model" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" />
-                <EnumField TEnum="FrictionFactorModelType" Class="full" Label="Friction factor" Values="EngineCatalog.FrictionModels" @bind-Value="I.Friction.Type" />
+                <IntField Label="@T("Extra counts in comparison")" Min="0" Max="8" @bind-Value="I.AdditionalStations" />
+                <EnumField TEnum="CompressibilityModelType" Class="full" Label="@T("Z model")" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" />
+                <EnumField TEnum="FrictionFactorModelType" Class="full" Label="@T("Friction factor")" Values="EngineCatalog.FrictionModels" @bind-Value="I.Friction.Type" />
                 </div>
             </details>
         </Card>
 
-        <Card Title="Route profile" Flush="true">
-            <Aside>@I.Route.Count points</Aside>
+        <Card Title="@T("Route profile")" Flush="true">
+            <Aside>@T("Route points: {0}", I.Route.Count)</Aside>
             <ChildContent>
                 <div class="table-wrap" style="max-height:340px;overflow-y:auto">
                     <table class="data">
-                        <thead><tr><th class="num">Chainage [km]</th><th class="num">Elevation [m]</th><th></th></tr></thead>
+                        <thead><tr><th class="num">@T("Chainage [km]")</th><th class="num">@T("Elevation [m]")</th><th></th></tr></thead>
                         <tbody>
                             @foreach (var p in I.Route)
                             {
                                 <tr @key="p">
-                                    <td class="num"><NumField Label="@($"Chainage, point {I.Route.IndexOf(p) + 1}")" Unit="km" HideLabel="true" Minimum="0" @bind-Value="p.ChainageKm" @bind-Value:after="MarkCustom" /></td>
-                                    <td class="num"><NumField Label="@($"Elevation, point {I.Route.IndexOf(p) + 1}")" Unit="m" HideLabel="true" @bind-Value="p.ElevationM" @bind-Value:after="MarkCustom" /></td>
-                                    <td><button class="btn ghost sm" aria-label="@($"Remove point {I.Route.IndexOf(p) + 1}")" disabled="@(I.Route.Count <= 2)" @onclick="() => Remove(p)">×</button></td>
+                                    <td class="num"><NumField Label="@T("Chainage, point {0}", I.Route.IndexOf(p) + 1)" Unit="@T("km")" HideLabel="true" Minimum="0" @bind-Value="p.ChainageKm" @bind-Value:after="MarkCustom" /></td>
+                                    <td class="num"><NumField Label="@T("Elevation, point {0}", I.Route.IndexOf(p) + 1)" Unit="@T("m")" HideLabel="true" @bind-Value="p.ElevationM" @bind-Value:after="MarkCustom" /></td>
+                                    <td><button class="btn ghost sm" aria-label="@T("Remove point {0}", I.Route.IndexOf(p) + 1)" disabled="@(I.Route.Count <= 2)" @onclick="() => Remove(p)">×</button></td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
                 <div class="actions" style="padding:10px 14px">
-                    <button class="btn ghost sm" @onclick="AddPoint">Add point</button>
-                    <span class="small muted">Chainage is measured along the pipe; points are sorted before the run.</span>
+                    <button class="btn ghost sm" @onclick="AddPoint">@T("Add point")</button>
+                    <span class="small muted">@T("Chainage is measured along the pipe; points are sorted before the run.")</span>
                 </div>
             </ChildContent>
         </Card>
         <div class="actions">
-            <button class="btn" disabled="@S.PlanRunning" @onclick="Run">Calculate station plan</button>
-            @if (S.PlanRunning) { <span class="busy">Engine running…</span> }
+            <button class="btn" disabled="@S.PlanRunning" @onclick="Run">@T("Calculate station plan")</button>
+            @if (S.PlanRunning) { <span class="busy">@T("Engine running…")</span> }
         </div>
     </div>
 
     <div class="stack">
         @if (_error is not null)
         {
-            <CalculationError Message="@_error" Recovery="Check the design basis, route points, and gas composition. Then select Calculate station plan again." />
+            <CalculationError Message="@_error" Recovery="@T("Check the design basis, route points, and gas composition. Then select Calculate station plan again.")" />
         }
         @if (S.PlanRunning)
         {
-            <div class="plan-notice" role="status">Calculating station plan…</div>
+            <div class="plan-notice" role="status">@T("Calculating station plan…")</div>
         }
         else if (S.LastPlan is not null && S.CurrentPlan is null)
         {
             <div class="plan-notice" role="status">
-                <strong>Inputs changed · recalculate</strong>
-                <div>The results below are from the previous run. Calculate again before using them in another tab.</div>
+                <strong>@T("Inputs changed · recalculate")</strong>
+                <div>@T("The results below are from the previous run. Calculate again before using them in another tab.")</div>
             </div>
         }
         @if (_a is not null)
@@ -110,29 +110,29 @@
             var a = _a;
             <section class="card">
                 <div class="kpis">
-                    <div class="kpi hl"><div class="k">Intermediate stations</div><div class="v">@a.Stations.Count</div></div>
-                    <div class="kpi"><div class="k">Isentropic power, total</div><div class="v">@Fmt.N(a.TotalPowerMW, 2)<small>MW</small></div></div>
-                    <div class="kpi"><div class="k">Delivery at B</div><div class="v">@Fmt.N(a.DeliveryMPa, 3)<small>MPa(a)</small></div></div>
-                    <div class="kpi"><div class="k">Route length</div><div class="v">@Fmt.N(a.RouteLengthKm, 1)<small>km</small></div></div>
-                    <div class="kpi"><div class="k">Mass flow</div><div class="v">@Fmt.N(a.MassFlowKgS, 1)<small>kg/s</small></div></div>
-                    <div class="kpi"><div class="k">Engine time</div><div class="v">@Fmt.N(a.ElapsedMs / 1000.0, 2)<small>s</small></div></div>
+                    <div class="kpi hl"><div class="k">@T("Intermediate stations")</div><div class="v">@a.Stations.Count</div></div>
+                    <div class="kpi"><div class="k">@T("Isentropic power, total")</div><div class="v">@Fmt.N(a.TotalPowerMW, 2)<small>@T("MW")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Delivery at B")</div><div class="v">@Fmt.N(a.DeliveryMPa, 3)<small>@T("MPa(a)")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Route length")</div><div class="v">@Fmt.N(a.RouteLengthKm, 1)<small>@T("km")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Mass flow")</div><div class="v">@Fmt.N(a.MassFlowKgS, 1)<small>@T("kg/s")</small></div></div>
+                    <div class="kpi"><div class="k">@T("Engine time")</div><div class="v">@Fmt.N(a.ElapsedMs / 1000.0, 2)<small>@T("s")</small></div></div>
                 </div>
             </section>
 
-            <Card Title="Warnings" Flush="true">
-                <Notes Items="a.Warnings" Empty="No warnings from the engine." />
+            <Card Title="@T("Warnings")" Flush="true">
+                <Notes Items="a.Warnings" Empty="@T("No warnings from the engine.")" />
             </Card>
 
-            <Card Title="Calculation flow" Flush="true">
-                <Aside>@a.Method · @a.SegmentModel</Aside>
+            <Card Title="@T("Calculation flow")" Flush="true">
+                <Aside>@Diagnostic(a.Method) · @Diagnostic(a.SegmentModel)</Aside>
                 <ChildContent>
                     <FlowChain Nodes="@Flow(a)" />
                 </ChildContent>
             </Card>
 
-            <Card Title="Line diagram" Flush="true">
-                <Sheet Code="P-01" Title="Station layout A → B">
-                    <svg viewBox="0 0 900 150" role="img" aria-label="Station layout">
+            <Card Title="@T("Line diagram")" Flush="true">
+                <Sheet Code="P-01" Title="@T("Station layout A → B")">
+                    <svg viewBox="0 0 900 150" role="img" aria-label="@T("Station layout")">
                         @{
                             double len = Math.Max(1e-6, a.RouteLengthKm);
                             double X(double km) => 50 + km / len * 800;
@@ -141,9 +141,9 @@
                         <line x1="50" y1="70" x2="850" y2="70" stroke="#7fb2e5" stroke-width="3" />
                         <g>
                             <rect x="34" y="54" width="32" height="32" fill="#063a6e" /><text x="50" y="75" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">A</text>
-                            <text x="50" y="110" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.PressureProfile[0].MPa, 2) MPa</text>
+                            <text x="50" y="110" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.PressureProfile[0].MPa, 2) @T("MPa")</text>
                             <rect x="834" y="54" width="32" height="32" fill="#063a6e" /><text x="850" y="75" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">B</text>
-                            <text x="850" y="110" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.DeliveryMPa, 2) MPa</text>
+                            <text x="850" y="110" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">@Fmt.N(a.DeliveryMPa, 2) @T("MPa")</text>
                         </g>
                         @foreach (var st in a.Stations)
                         {
@@ -153,49 +153,49 @@
                                 <text x="@Fmt.S(x)" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#063a6e">@st.Name</text>
                                 <text x="@Fmt.S(x)" y="104" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">km @Fmt.N(st.ChainageKm, 0)</text>
                                 <text x="@Fmt.S(x)" y="118" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#3d4a5a">r @Fmt.N(st.Ratio, 3)</text>
-                                <text x="@Fmt.S(x)" y="132" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#0a5ba8">@Fmt.N(st.IsentropicPowerMW, 1) MW</text>
+                                <text x="@Fmt.S(x)" y="132" text-anchor="middle" font-size="11" font-family="PT Mono, monospace" fill="#0a5ba8">@Fmt.N(st.IsentropicPowerMW, 1) @T("MW")</text>
                             </g>
                         }
                         @if (a.Stations.Count == 0)
                         {
-                            <g><text x="450" y="44" text-anchor="middle" font-size="13" fill="#2f8f4e" font-weight="700">No intermediate compression needed: A's pressure reaches B above the delivery target.</text></g>
+                            <g><text x="450" y="44" text-anchor="middle" font-size="13" fill="#2f8f4e" font-weight="700">@T("No intermediate compression needed: A's pressure reaches B above the delivery target.")</text></g>
                         }
                     </svg>
                 </Sheet>
             </Card>
 
-            <Card Title="Hydraulic gradient" Flush="true">
-                <Sheet Code="P-02" Title="Pressure along the route">
+            <Card Title="@T("Hydraulic gradient")" Flush="true">
+                <Sheet Code="P-02" Title="@T("Pressure along the route")">
                     <Chart Series="@(new[] { new ChartSeries("Pressure", a.PressureProfile, Palette.Blue, Width: 2.4) })"
-                           XLabel="Chainage [km]" YLabel="Pressure [MPa(a)]" XMin="0" XMax="@a.RouteLengthKm" H="320" ShowLegend="false"
+                           XLabel="@T("Chainage [km]")" YLabel="@T("Pressure [MPa(a)]")" XMin="0" XMax="@a.RouteLengthKm" H="320" ShowLegend="false"
                            VLines="@StationLines(a)" HLines="@PressureLines(a)" />
                 </Sheet>
-                <Sheet Code="P-03" Title="Terrain profile">
+                <Sheet Code="P-03" Title="@T("Terrain profile")">
                     <Chart Series="@(new[] { new ChartSeries("Elevation", a.Terrain, Palette.Earth, Width: 2, Area: true) })"
-                           XLabel="Chainage [km]" YLabel="Elevation [m]" XMin="0" XMax="@a.RouteLengthKm" H="220" ShowLegend="false"
+                           XLabel="@T("Chainage [km]")" YLabel="@T("Elevation [m]")" XMin="0" XMax="@a.RouteLengthKm" H="220" ShowLegend="false"
                            VLines="@StationLines(a)" />
                 </Sheet>
             </Card>
 
-            <Card Title="Stations" Flush="true">
+            <Card Title="@T("Stations")" Flush="true">
                 <div class="table-wrap">
                     <table class="data">
-                        <thead><tr><th>Station</th><th class="num">km</th><th class="num">z [m]</th><th class="num">spacing [km]</th><th class="num">Ps [MPa]</th><th class="num">Pd [MPa]</th><th class="num">r</th><th class="num">Td,s [°C]</th><th class="num">head [kJ/kg]</th><th class="num">P_s [MW]</th></tr></thead>
+                        <thead><tr><th>@T("Station")</th><th class="num">@T("km")</th><th class="num">@T("z [m]")</th><th class="num">@T("spacing [km]")</th><th class="num">@T("Ps [MPa]")</th><th class="num">@T("Pd [MPa]")</th><th class="num">r</th><th class="num">Td,s [°C]</th><th class="num">@T("head [kJ/kg]")</th><th class="num">@T("P_s [MW]")</th></tr></thead>
                         <tbody>
                             @foreach (var st in a.Stations)
                             {
                                 <tr><td>@st.Name</td><td class="num">@Fmt.N(st.ChainageKm, 1)</td><td class="num">@Fmt.N(st.ElevationM, 0)</td><td class="num">@Fmt.N(st.SpacingKm, 1)</td><td class="num">@Fmt.N(st.SuctionMPa, 3)</td><td class="num">@Fmt.N(st.DischargeMPa, 3)</td><td class="num">@Fmt.N(st.Ratio, 3)</td><td class="num">@Fmt.N(st.IsentropicDischargeC, 1)</td><td class="num">@Fmt.N(st.HeadKJkg, 1)</td><td class="num">@Fmt.N(st.IsentropicPowerMW, 2)</td></tr>
                             }
-                            @if (a.Stations.Count == 0) { <tr><td colspan="10" class="muted">No intermediate station.</td></tr> }
+                            @if (a.Stations.Count == 0) { <tr><td colspan="10" class="muted">@T("No intermediate station.")</td></tr> }
                         </tbody>
                     </table>
                 </div>
             </Card>
 
-            <Card Title="Sections" Flush="true">
+            <Card Title="@T("Sections")" Flush="true">
                 <div class="table-wrap">
                     <table class="data">
-                        <thead><tr><th>Section</th><th class="num">km</th><th class="num">P in → out [MPa]</th><th class="num">ΔP friction [kPa]</th><th class="num">ΔP elevation [kPa]</th><th class="num">V max [m/s]</th><th class="num">V / V_e</th></tr></thead>
+                        <thead><tr><th>@T("Section")</th><th class="num">@T("km")</th><th class="num">@T("P in → out [MPa]")</th><th class="num">@T("ΔP friction [kPa]")</th><th class="num">@T("ΔP elevation [kPa]")</th><th class="num">@T("V max [m/s]")</th><th class="num">V / V_e</th></tr></thead>
                         <tbody>
                             @foreach (var sec in a.Sections)
                             {
@@ -208,23 +208,23 @@
 
             @if (a.Comparison.Count > 0)
             {
-                <Card Title="Number of stations vs power" Flush="true">
-                    <Aside>equal ratios at each count (method 2)</Aside>
+                <Card Title="@T("Number of stations vs power")" Flush="true">
+                    <Aside>@T("equal ratios at each count (method 2)")</Aside>
                     <ChildContent>
                         <div class="grid cols-even" style="gap:0">
-                            <Sheet Code="P-04" Title="Total isentropic power">
+                            <Sheet Code="P-04" Title="@T("Total isentropic power")">
                                 <Chart Series="@(new[] { new ChartSeries("Power", a.Comparison.Where(c => c.PowerMW is not null).Select(c => ((double)c.Stations, c.PowerMW!.Value)).ToList(), Palette.Blue, Width: 2, Markers: true) })"
-                                       XLabel="Intermediate stations N" YLabel="Power [MW]" W="460" H="300" ShowLegend="false" />
+                                       XLabel="@T("Intermediate stations N")" YLabel="@T("Power [MW]")" W="460" H="300" ShowLegend="false" />
                             </Sheet>
                             <div class="table-wrap" style="padding:10px">
                                 <table class="data">
-                                    <thead><tr><th class="num">N</th><th class="num">r</th><th class="num">P [MW]</th><th class="num">P_B [MPa]</th><th></th></tr></thead>
+                                    <thead><tr><th class="num">N</th><th class="num">r</th><th class="num">@T("P [MW]")</th><th class="num">@T("P_B [MPa]")</th><th></th></tr></thead>
                                     <tbody>
                                         @foreach (var c in a.Comparison)
                                         {
                                             <tr class="@(c.Stations == a.Stations.Count ? "sel" : "")">
                                                 <td class="num">@c.Stations</td><td class="num">@Fmt.N(c.Ratio, 3)</td><td class="num">@Fmt.N(c.PowerMW, 2)</td><td class="num">@Fmt.N(c.DeliveryMPa, 3)</td>
-                                                <td>@if (c.Feasible) { <span class="tag ok">feasible</span> } else { <span class="tag warn" title="@c.Reason">infeasible</span> }</td>
+                                                <td>@if (c.Feasible) { <span class="tag ok">@T("feasible")</span> } else { <span class="tag warn" title="@(c.Reason is { } reason ? Diagnostic(reason) : null)">@T("infeasible")</span> }</td>
                                             </tr>
                                         }
                                     </tbody>
@@ -238,7 +238,7 @@
         }
         else if (!S.PlanRunning && _error is null)
         {
-            <div class="card"><div class="card-b muted">Press <b>Calculate station plan</b> to see results.</div></div>
+            <div class="card"><div class="card-b muted">@T("Select Calculate station plan to see results.")</div></div>
         }
     </div>
 </div>
@@ -315,20 +315,20 @@
 
     private IReadOnlyList<ChartHLine> PressureLines(PlanAnalysis a)
     {
-        var lines = new List<ChartHLine> { new(a.DeliveryTargetMPa, $"delivery target {Fmt.N(a.DeliveryTargetMPa, 2)} MPa", Palette.Teal) };
+        var lines = new List<ChartHLine> { new(a.DeliveryTargetMPa, T("delivery target {0} MPa", Fmt.N(a.DeliveryTargetMPa, 2)), Palette.Teal) };
         if (I.MaopMPa is double maop) lines.Add(new(maop, $"MAOP {Fmt.N(maop, 2)} MPa", Palette.Red));
-        if (I.MinimumSuctionMPa is double ms) lines.Add(new(ms, $"min suction {Fmt.N(ms, 2)} MPa", Palette.Flame));
+        if (I.MinimumSuctionMPa is double ms) lines.Add(new(ms, T("min suction {0} MPa", Fmt.N(ms, 2)), Palette.Flame));
         return lines;
     }
 
     private IReadOnlyList<FlowChain.Node> Flow(PlanAnalysis a) => new FlowChain.Node[]
     {
-        new("Route", "chainage, elevation → uniform-slope steps", $"{I.Route.Count} points · step {Fmt.N(I.StepKm, 2)} km"),
-        new("Gas & flow", "ṁ from Q_std (explicit Z_std)", $"{Fmt.N(a.MassFlowKgS, 1)} kg/s"),
+        new("Route", "chainage, elevation → uniform-slope steps", T("Points: {0} · step {1} km", I.Route.Count, Fmt.N(I.StepKm, 2))),
+        new("Gas & flow", "ṁ from Q_std (explicit Z_std)", $"{Fmt.N(a.MassFlowKgS, 1)} {T("kg/s")}"),
         new("March", "segment model, A → B or B → A", "stop where P = P_suction,min (Brent)"),
         new("Station", "compress to P_discharge, cool to T_flowing", $"N = {a.Stations.Count}"),
         new("Method", I.Placement == PlacementChoice.MaximumSpacing ? "max spacing (method 1)" : "equal ratios (method 2)", a.Stations.Count > 0 ? $"r = {Fmt.N(a.Stations[0].Ratio, 3)}" : "r —"),
-        new("Power", "isentropic, Z_avg, k", $"{Fmt.N(a.TotalPowerMW, 2)} MW"),
-        new("Delivery", "P_B ≥ target", $"{Fmt.N(a.DeliveryMPa, 3)} MPa", true)
+        new("Power", "isentropic, Z_avg, k", $"{Fmt.N(a.TotalPowerMW, 2)} {T("MW")}"),
+        new("Delivery", "P_B ≥ target", $"{Fmt.N(a.DeliveryMPa, 3)} {T("MPa")}", true)
     };
 }

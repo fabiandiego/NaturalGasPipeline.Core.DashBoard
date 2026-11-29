@@ -1,10 +1,10 @@
 @* Optional number: empty means "not set" (null), e.g. MAOP not checked. *@
 <div class="field @Class">
     <label for="@_id">@Label @if (!string.IsNullOrEmpty(Unit)) { <span class="u">@($" [{Unit}]")</span> }</label>
-    <input id="@_id" type="text" inputmode="decimal" value="@Text" aria-invalid="@(_error is not null ? "true" : null)" aria-describedby="@(_error is not null ? _id + "-error" : null)" @onchange="OnChange" placeholder="@Placeholder" title="@Hint" />
+    <input id="@_id" type="text" inputmode="decimal" value="@Text" aria-invalid="@(_error is not null ? "true" : null)" aria-describedby="@(_error is not null ? _id + "-error" : null)" @onchange="OnChange" placeholder="@T(Placeholder)" title="@Hint" />
     @if (_error is not null)
     {
-        <span id="@(_id + "-error")" class="field-error" role="alert">@_error</span>
+        <span id="@(_id + "-error")" class="field-error" role="alert">@T(_error)</span>
     }
 </div>
 

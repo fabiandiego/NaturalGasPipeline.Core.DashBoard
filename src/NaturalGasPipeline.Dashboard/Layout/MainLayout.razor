@@ -3,7 +3,7 @@
 @inject HttpClient Http
 @inject NavigationManager Navigation
 
-<a class="skip-link" href="#dashboard-main" @onclick="FocusMain" @onclick:preventDefault>Skip to calculator</a>
+<a class="skip-link" href="#dashboard-main" @onclick="FocusMain" @onclick:preventDefault>@T("Skip to calculator")</a>
 <header class="topbar">
     <div class="topbar-inner">
         <div class="brand">
@@ -14,13 +14,13 @@
                 <path d="M22 23l8 9-8 9M33 23l8 9-8 9" fill="none" stroke="#e8a317" stroke-width="3" stroke-linejoin="round" />
             </svg>
             <div>
-                <div class="brand-title">Gas Transmission Engineering</div>
-                <div class="brand-sub">NaturalGasPipeline.Core · calculation dashboard</div>
+                <div class="brand-title">@T("Gas Transmission Engineering")</div>
+                <div class="brand-sub">@T("NaturalGasPipeline.Core · calculation dashboard")</div>
             </div>
         </div>
         <div class="engine-chip" title="@VersionTitle">
             <span class="dot"></span>
-            engine
+            @T("engine")
             @if (_version?.EngineCommit is { Length: >= 7 } sha)
             {
                 <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core/commit/@sha" target="_blank" rel="noopener">@sha[..7]</a>
@@ -28,15 +28,18 @@
             }
             else
             {
-                <span>local build</span>
+                <span>@T("local build")</span>
             }
         </div>
-        <nav class="tabs" aria-label="Calculators">
+        <button type="button" class="btn ghost language-switch" lang="@(Russian ? "en" : "ru")" @onclick="OnLanguageSwitch">
+            @(Russian ? "English" : "Русский")
+        </button>
+        <nav class="tabs" aria-label="@T("Calculators")">
             @foreach (var t in Tabs)
             {
                 <a class="tab @(t.Id == _tab ? "active" : "")" href="@ViewUrl(t.Id)" aria-current="@(t.Id == _tab ? "page" : null)" @onclick="() => Navigate(t.Id)" @onclick:preventDefault>
                     @if (t.Question is not null) { <span class="q">@t.Question</span> }
-                    @t.Title
+                    @T(t.Title)
                 </a>
             }
         </nav>
@@ -70,13 +73,13 @@
 </CascadingValue>
 
 <footer class="foot">
-    All calculations run in your browser with the engine compiled to WebAssembly; nothing is sent to a server.
-    Pressures are absolute unless marked (g). Engine:
-    <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core" target="_blank" rel="noopener">fabiandiego/NaturalGasPipeline.Core</a> (MIT).
-    Dashboard: <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core.DashBoard" target="_blank" rel="noopener">source</a>.
+    @T("All calculations run in your browser with the engine compiled to WebAssembly; nothing is sent to a server. Pressures are absolute unless marked (g). Engine:")
+    <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core" target="_blank" rel="noopener">fabiandiego/NaturalGasPipeline.Core</a> @T("(MIT). Dashboard:") <a href="https://github.com/fabiandiego/NaturalGasPipeline.Core.DashBoard" target="_blank" rel="noopener">@T("source")</a>.
 </footer>
 
 @code {
+    [Parameter] public EventCallback OnLanguageSwitch { get; set; }
+
     public sealed record TabDef(string Id, string Title, string? Question);
 
     public static readonly TabDef[] Tabs =
@@ -128,11 +131,11 @@
 
     private VersionInfo? _version;
 
-    private string EngineShort => _version?.EngineCommit is { Length: >= 7 } s ? s[..7] : "local";
+    private string EngineShort => _version?.EngineCommit is { Length: >= 7 } s ? s[..7] : T("local");
 
     private string VersionTitle => _version is null
-        ? "Engine built from the submodule in this checkout"
-        : $"{_version.EngineSubject}\nbuilt {_version.BuiltAt}";
+        ? T("Engine built from the submodule in this checkout")
+        : $"{_version.EngineSubject}\n{T("built {0}", _version.BuiltAt)}";
 
     protected override async Task OnInitializedAsync()
     {
