@@ -227,6 +227,62 @@ public class BridgeTests
         Assert.Equal(usefulW / (inputW + r.RecoveredHeatW), r.BaselineEfficiency, 9);
     }
 
+    // Synthetic fuel train. Delivery pressure is absolute MPa, exchanger loss is kPa.
+    private static CompressorInput ExchangerInput() => new()
+    {
+        Drive = StationDrive.GasTurbine, TurbineEfficiencyLhv = 0.36, FuelLhvMJPerKg = 50,
+        Recovery =
+        {
+            Enabled = true, InletPressureMPa = 6, OutletPressureMPa = 4, InletTemperatureK = 315,
+            IsentropicEfficiency = 0.8, MechanicalEfficiency = 0.96, TargetTemperatureK = 320,
+            ExhaustTemperatureK = 700, MinimumStackTemperatureK = 420, ExhaustCapacityRateWPerK = 5000,
+            UseExchanger = true, FuelPressureDropKPa = 200, InstalledAreaM2 = 0.2, OverallCoefficientWPerM2K = 40
+        }
+    };
+
+    [Fact]
+    public void Compressor_ReservesPressureAndLimitsRecoveryBySurface()
+    {
+        var gas = new GasDefinition();
+        gas.Set(Presets.Gases()[0].Composition);
+        var input = ExchangerInput();
+        var partialDuty = CompressorService.Analyze(gas, input).Recovery!;
+        var hx = partialDuty.Exchanger!;
+        Assert.Equal(4.2e6, hx.ExpanderOutletPressurePa, 6);
+        Assert.True(hx.RequiredAreaM2 > 0.2);
+        Assert.True(hx.HeaterOutletTemperatureK > hx.HeaterInletTemperatureK);
+        Assert.True(hx.HeaterOutletTemperatureK < 320);
+        Assert.True(partialDuty.RecoveredHeatW > 0 && partialDuty.ExternalHeatW > 0);
+
+        input.Recovery.InstalledAreaM2 = 0;
+        var bypass = CompressorService.Analyze(gas, input).Recovery!;
+        Assert.Equal(0, bypass.RecoveredHeatW);
+        Assert.Equal(partialDuty.ExpanderPowerW, bypass.ExpanderPowerW);
+        Assert.Equal(partialDuty.RecoveredHeatW + partialDuty.ExternalHeatW, bypass.ExternalHeatW, 5);
+
+        input.Recovery.InstalledAreaM2 = hx.RequiredAreaM2 * 1.01;
+        var full = CompressorService.Analyze(gas, input).Recovery!;
+        Assert.Equal(0, full.ExternalHeatW, 5);
+        Assert.Equal(320, full.Exchanger!.HeaterOutletTemperatureK, 5);
+
+        input.Recovery.ExhaustCapacityRateWPerK = 0;
+        Assert.Null(CompressorService.Analyze(gas, input).Recovery!.Exchanger!.RequiredAreaM2);
+    }
+
+    [Fact]
+    public void Compressor_ValidatesExchangerOnlyWhenSelected()
+    {
+        var gas = new GasDefinition();
+        gas.Set(Presets.Gases()[0].Composition);
+        var input = ExchangerInput();
+        input.Recovery.FuelPressureDropKPa = 2100;
+        Assert.ThrowsAny<ArgumentException>(() => CompressorService.Analyze(gas, input));
+        input.Recovery.FuelPressureDropKPa = null;
+        Assert.Throws<ArgumentException>(() => CompressorService.Analyze(gas, input));
+        input.Recovery.UseExchanger = false;
+        Assert.Null(CompressorService.Analyze(gas, input).Recovery!.Exchanger);
+    }
+
     [Fact]
     public void Compressor_RequiresRecoveryFieldsOnlyForOptedInTurbines()
     {

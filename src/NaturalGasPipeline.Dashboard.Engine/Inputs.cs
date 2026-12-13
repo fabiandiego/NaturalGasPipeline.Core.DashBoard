@@ -244,6 +244,11 @@ public sealed class FuelRecoveryInput
     public double? ExhaustTemperatureK { get; set; }
     public double? MinimumStackTemperatureK { get; set; }
     public double? ExhaustCapacityRateWPerK { get; set; }
+
+    public bool UseExchanger { get; set; }
+    public double? OverallCoefficientWPerM2K { get; set; }
+    public double? InstalledAreaM2 { get; set; }
+    public double? FuelPressureDropKPa { get; set; }
 }
 
 public sealed class CompressorInput

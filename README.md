@@ -43,6 +43,19 @@ power by LHV fuel input plus external heat. The baseline uses the same
 expansion with all reheat supplied externally. Recovered heat reduces
 external demand while turbine fuel consumption stays fixed.
 
+Select **Size a counterflow exchanger** to enter the minimum turbine fuel
+pressure in MPa absolute, fuel pressure drop in kPa, overall heat transfer
+coefficient in W/(m²·K) and installed area in m². Core adds the specified
+pressure drop to the turbine delivery pressure to find the required expander
+outlet. For example, 4 MPa(a) plus 200 kPa requires 4.2 MPa(a) at the outlet.
+If the supply cannot meet that pressure, the calculation fails.
+
+The pressure loss is modelled as an isenthalpic drop before heat transfer.
+Compare **Installed area** with **Area for full reheat**. If no finite area
+can reach the target, an external heater must supply the shortfall.
+Zero installed area disables heat transfer while retaining the pressure drop.
+Clear the option to return to the ideal recovery ceiling with zero pressure loss.
+
 ## Keeping up with the engine
 
 The engine is a git submodule (`engine/` → `NaturalGasPipeline.Core`, branch `master`).

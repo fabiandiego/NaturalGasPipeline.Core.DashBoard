@@ -36,8 +36,16 @@
                 @if (I.Recovery.Enabled)
                 {
                     <p class="full small muted">@T("AGA8 uses the pipeline composition. Verify dry, single-phase fuel throughout expansion and reheating.")</p>
+                    <label class="check full"><input type="checkbox" @bind="I.Recovery.UseExchanger" @bind:after="Recalc" /> @T("Size a counterflow exchanger")</label>
                     <OptField Label="@T("Expander inlet pressure")" Unit="@T("MPa(a)")" Placeholder="required" @bind-Value="I.Recovery.InletPressureMPa" @bind-Value:after="Recalc" />
-                    <OptField Label="@T("Expander outlet pressure")" Unit="@T("MPa(a)")" Placeholder="required" @bind-Value="I.Recovery.OutletPressureMPa" @bind-Value:after="Recalc" />
+                    <OptField Label="@T(I.Recovery.UseExchanger ? "Minimum turbine fuel pressure" : "Expander outlet pressure")" Unit="@T("MPa(a)")" Placeholder="required" @bind-Value="I.Recovery.OutletPressureMPa" @bind-Value:after="Recalc" />
+                    @if (I.Recovery.UseExchanger)
+                    {
+                        <OptField Label="@T("Fuel pressure drop")" Unit="@T("kPa")" Placeholder="required" @bind-Value="I.Recovery.FuelPressureDropKPa" @bind-Value:after="Recalc" />
+                        <OptField Label="@T("Overall heat transfer coefficient")" Unit="@T("W/(m²·K)")" Placeholder="required" @bind-Value="I.Recovery.OverallCoefficientWPerM2K" @bind-Value:after="Recalc" />
+                        <OptField Label="@T("Installed area")" Unit="@T("m²")" Placeholder="required" @bind-Value="I.Recovery.InstalledAreaM2" @bind-Value:after="Recalc" />
+                        <p class="full small muted">@T("The expander must deliver the minimum turbine fuel pressure plus the exchanger pressure drop.")</p>
+                    }
                     <OptField Label="@T("Expander inlet temperature")" Unit="@T("K")" Placeholder="required" @bind-Value="I.Recovery.InletTemperatureK" @bind-Value:after="Recalc" />
                     <OptField Label="@T("Fuel target after reheat")" Unit="@T("K")" Placeholder="required" @bind-Value="I.Recovery.TargetTemperatureK" @bind-Value:after="Recalc" />
                     <OptField Label="@T("Expander isentropic η (0, 1]")" Placeholder="required" @bind-Value="I.Recovery.IsentropicEfficiency" @bind-Value:after="Recalc" />
@@ -119,6 +127,22 @@
                         <div class="kpi"><div class="k">@T("Useful efficiency")</div><div class="v">@Fmt.N(100 * r.UsefulEfficiency, 2)<small>%</small></div></div>
                         <div class="kpi"><div class="k">@T("Without heat recovery")</div><div class="v">@Fmt.N(100 * r.BaselineEfficiency, 2)<small>%</small></div></div>
                     </div>
+                    @if (r.Exchanger is { } hx)
+                    {
+                        <div class="kpis">
+                            <div class="kpi"><div class="k">@T("Expander outlet pressure")</div><div class="v">@Fmt.N(hx.ExpanderOutletPressurePa / 1e6, 4)<small>@T("MPa(a)")</small></div></div>
+                            <div class="kpi"><div class="k">@T("Fuel after pressure drop")</div><div class="v">@Fmt.N(hx.HeaterInletTemperatureK, 2)<small>@T("K")</small></div></div>
+                            <div class="kpi"><div class="k">@T("Fuel before external heating")</div><div class="v">@Fmt.N(hx.HeaterOutletTemperatureK, 2)<small>@T("K")</small></div></div>
+                            @if (hx.RequiredAreaM2 is double area)
+                            {
+                                <div class="kpi"><div class="k">@T("Area for full reheat")</div><div class="v">@Fmt.N(area, 3)<small>@T("m²")</small></div></div>
+                            }
+                        </div>
+                        @if (hx.RequiredAreaM2 is null)
+                        {
+                            <p class="small muted">@T("No finite area can reach the fuel target with the available exhaust heat. External heating is required.")</p>
+                        }
+                    }
                     <p class="small muted">@T("Useful output includes compressor shaft power and exported expander power. The baseline uses the same expansion with all reheat supplied externally.")</p>
                 </Card>
             }

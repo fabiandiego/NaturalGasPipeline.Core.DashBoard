@@ -89,7 +89,11 @@ public static class CompressorService
         };
     }
 
-    /// <summary>Convert absolute MPa to Pa. Pass K, efficiency fractions and W/K unchanged.</summary>
+    /// <summary>
+    /// Convert absolute MPa and fuel pressure loss (kPa) to Pa. With a finite
+    /// exchanger, outlet pressure specifies minimum turbine delivery. Pass K,
+    /// efficiency fractions, W/K, W/(m²·K) and m² unchanged.
+    /// </summary>
     private static FuelRecoverySettings RecoverySettings(FuelRecoveryInput input)
     {
         static double Required(double? value) =>
@@ -104,7 +108,13 @@ public static class CompressorService
             Required(input.TargetTemperatureK),
             Required(input.ExhaustTemperatureK),
             Required(input.MinimumStackTemperatureK),
-            Required(input.ExhaustCapacityRateWPerK));
+            Required(input.ExhaustCapacityRateWPerK))
+        {
+            Exchanger = input.UseExchanger
+                ? new FuelExchanger(Required(input.OverallCoefficientWPerM2K),
+                    Required(input.InstalledAreaM2), Pressure.FromKilopascals(Required(input.FuelPressureDropKPa)).Pascals)
+                : null
+        };
     }
 }
 
