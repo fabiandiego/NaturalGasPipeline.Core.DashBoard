@@ -28,6 +28,21 @@ For turbines, use the lower heating value (LHV) basis for both efficiency and
 fuel energy (MJ/kg). Core reports input power (MW) and fuel demand (kg/s)
 without withdrawing fuel from pipeline flow. Auxiliary and idle loads are excluded.
 
+### Q4 fuel expansion and reheat
+
+For a gas turbine, select **Fuel expansion and reheat** to model a separate
+fuel circuit with the pipeline composition. Verify that the gas stays dry
+and single-phase throughout the AGA8 calculation. Supply both expander
+pressures in MPa absolute, all circuit temperatures in K, expander efficiencies
+as fractions and exhaust heat capacity rate in W/K. The minimum stack
+temperature must lie between the fuel reheat target and exhaust inlet.
+Zero capacity disables heat recovery while retaining expansion.
+
+The useful efficiency divides compressor shaft power plus exported expander
+power by LHV fuel input plus external heat. The baseline uses the same
+expansion with all reheat supplied externally. Recovered heat reduces
+external demand while turbine fuel consumption stays fixed.
+
 ## Keeping up with the engine
 
 The engine is a git submodule (`engine/` → `NaturalGasPipeline.Core`, branch `master`).

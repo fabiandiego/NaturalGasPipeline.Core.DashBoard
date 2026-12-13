@@ -231,8 +231,24 @@ public sealed class PlannerInput
 
 public enum StationDrive { ShaftOnly, ElectricMotor, GasTurbine }
 
+/// <summary>Optional turbine fuel circuit. Fuel and exhaust temperatures are absolute (K).</summary>
+public sealed class FuelRecoveryInput
+{
+    public bool Enabled { get; set; }
+    public double? InletPressureMPa { get; set; }
+    public double? OutletPressureMPa { get; set; }
+    public double? InletTemperatureK { get; set; }
+    public double? IsentropicEfficiency { get; set; }
+    public double? MechanicalEfficiency { get; set; }
+    public double? TargetTemperatureK { get; set; }
+    public double? ExhaustTemperatureK { get; set; }
+    public double? MinimumStackTemperatureK { get; set; }
+    public double? ExhaustCapacityRateWPerK { get; set; }
+}
+
 public sealed class CompressorInput
 {
+    public FuelRecoveryInput Recovery { get; } = new();
     public StationDrive Drive { get; set; }
     public double? MotorEfficiency { get; set; }
     public double? TurbineEfficiencyLhv { get; set; }

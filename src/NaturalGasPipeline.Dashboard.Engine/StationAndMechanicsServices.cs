@@ -20,6 +20,7 @@ public sealed record CompressorAnalysis
     public required double ShaftPowerMW { get; init; }
     public double? DriverInputMW { get; init; }
     public double? FuelMassFlowKgS { get; init; }
+    public FuelRecoveryDuty? Recovery { get; init; }
     public required double? IntercoolerC { get; init; }
     public required IReadOnlyList<StageRow> Stages { get; init; }
 }
@@ -32,6 +33,8 @@ public static class CompressorService
     /// flow in million m³/day. Driver efficiency is a fraction at the specified
     /// load. Turbine efficiency and fuel energy (MJ/kg) use the LHV basis.
     /// Fuel demand (kg/s) is reported separately from the compressed stream.
+    /// Optional turbine fuel expansion assumes dry, single-phase fuel with the
+    /// pipeline composition. Fuel and exhaust temperatures use K, heat rates W.
     /// </summary>
     public static CompressorAnalysis Analyze(GasDefinition gas, CompressorInput input)
     {
@@ -61,7 +64,10 @@ public static class CompressorService
             Pressure.FromMegapascals(input.DischargePressureMPa),
             flow);
 
-        DriverDuty? duty = driver?.Evaluate(r.ShaftPower);
+        FuelRecoveryDuty? recovery = input.Drive == StationDrive.GasTurbine && input.Recovery.Enabled
+            ? driver!.EvaluateRecovery(r.ShaftPower, mixture, RecoverySettings(input.Recovery))
+            : null;
+        DriverDuty? duty = recovery?.Driver ?? driver?.Evaluate(r.ShaftPower);
         return new CompressorAnalysis
         {
             ZModel = EngineCatalog.ModelName(z, input.ZModel),
@@ -72,6 +78,7 @@ public static class CompressorService
             ShaftPowerMW = (double)r.ShaftPower.Megawatts,
             DriverInputMW = duty is null ? null : (double)duty.InputPower.Megawatts,
             FuelMassFlowKgS = duty?.FuelMassFlow.KilogramsPerSecond,
+            Recovery = recovery,
             IntercoolerC = input.IntercoolerOutletC,
             Stages = r.Stages.Select((s, i) => new StageRow(
                 i + 1,
@@ -80,6 +87,24 @@ public static class CompressorService
                 s.PressureRatio, s.SuctionCompressibilityFactor, s.DischargeCompressibilityFactor,
                 s.Head.KilojoulesPerKilogram, (double)s.GasPower.Megawatts, (double)s.ShaftPower.Megawatts)).ToList()
         };
+    }
+
+    /// <summary>Convert absolute MPa to Pa. Pass K, efficiency fractions and W/K unchanged.</summary>
+    private static FuelRecoverySettings RecoverySettings(FuelRecoveryInput input)
+    {
+        static double Required(double? value) =>
+            value ?? throw new ArgumentException("Fill in all fuel expansion and reheat fields.");
+
+        return new FuelRecoverySettings(
+            Pressure.FromMegapascals(Required(input.InletPressureMPa)).Pascals,
+            Pressure.FromMegapascals(Required(input.OutletPressureMPa)).Pascals,
+            Required(input.InletTemperatureK),
+            Required(input.IsentropicEfficiency),
+            Required(input.MechanicalEfficiency),
+            Required(input.TargetTemperatureK),
+            Required(input.ExhaustTemperatureK),
+            Required(input.MinimumStackTemperatureK),
+            Required(input.ExhaustCapacityRateWPerK));
     }
 }
 

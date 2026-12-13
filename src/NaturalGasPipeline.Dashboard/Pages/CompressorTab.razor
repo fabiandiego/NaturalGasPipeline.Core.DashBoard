@@ -32,6 +32,21 @@
                 <OptField Label="@T("Turbine efficiency (LHV) (0, 1]")" Placeholder="required" @bind-Value="I.TurbineEfficiencyLhv" @bind-Value:after="Recalc" />
                 <OptField Label="@T("Fuel LHV")" Unit="@T("MJ/kg")" Placeholder="required" @bind-Value="I.FuelLhvMJPerKg" @bind-Value:after="Recalc" />
                 <p class="full small muted">@T("Use the lower heating value of the fuel. Fuel demand is separate from pipeline flow.")</p>
+                <label class="check full"><input type="checkbox" @bind="I.Recovery.Enabled" @bind:after="Recalc" /> @T("Fuel expansion and reheat")</label>
+                @if (I.Recovery.Enabled)
+                {
+                    <p class="full small muted">@T("AGA8 uses the pipeline composition. Verify dry, single-phase fuel throughout expansion and reheating.")</p>
+                    <OptField Label="@T("Expander inlet pressure")" Unit="@T("MPa(a)")" Placeholder="required" @bind-Value="I.Recovery.InletPressureMPa" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Expander outlet pressure")" Unit="@T("MPa(a)")" Placeholder="required" @bind-Value="I.Recovery.OutletPressureMPa" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Expander inlet temperature")" Unit="@T("K")" Placeholder="required" @bind-Value="I.Recovery.InletTemperatureK" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Fuel target after reheat")" Unit="@T("K")" Placeholder="required" @bind-Value="I.Recovery.TargetTemperatureK" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Expander isentropic η (0, 1]")" Placeholder="required" @bind-Value="I.Recovery.IsentropicEfficiency" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Expander mechanical η (0, 1]")" Placeholder="required" @bind-Value="I.Recovery.MechanicalEfficiency" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Exhaust inlet temperature")" Unit="@T("K")" Placeholder="required" @bind-Value="I.Recovery.ExhaustTemperatureK" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Minimum stack temperature")" Unit="@T("K")" Placeholder="required" @bind-Value="I.Recovery.MinimumStackTemperatureK" @bind-Value:after="Recalc" />
+                    <OptField Label="@T("Exhaust heat capacity rate")" Unit="@T("W/K")" Placeholder="required" @bind-Value="I.Recovery.ExhaustCapacityRateWPerK" @bind-Value:after="Recalc" />
+                    <p class="full small muted">@T("Keep minimum stack temperature between the fuel target and the exhaust inlet temperature. Set heat capacity rate to zero to disable heat recovery.")</p>
+                }
             }
             <OptField Label="@T("Intercooler outlet")" Unit="°C" Placeholder="@T("no intercooling")" @bind-Value="I.IntercoolerOutletC" @bind-Value:after="Recalc" />
             <EnumField TEnum="CompressibilityModelType" Class="full" Label="@T("Z model")" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" @bind-Value:after="Recalc" />
@@ -87,6 +102,26 @@
                     <div class="kpi"><div class="k">@T("Mass flow")</div><div class="v">@Fmt.N(a.MassFlowKgS, 1)<small>@T("kg/s")</small></div></div>
                 </div>
             </section>
+
+            @if (a.Recovery is { } r)
+            {
+                <Card Title="@T("Fuel expansion and reheat")">
+                    @if (r.OutsideNormalRange)
+                    {
+                        <ul class="notes" role="alert"><li>@T("Fuel conditions are outside the AGA8 normal range.")</li></ul>
+                    }
+                    <div class="kpis">
+                        <div class="kpi"><div class="k">@T("Expander outlet temperature")</div><div class="v">@Fmt.N(r.OutletTemperatureK, 2)<small>@T("K")</small></div></div>
+                        <div class="kpi"><div class="k">@T("Exported power")</div><div class="v">@Fmt.N(r.ExpanderPowerW / 1000, 2)<small>@T("kW")</small></div></div>
+                        <div class="kpi"><div class="k">@T("Recovered heat")</div><div class="v">@Fmt.N(r.RecoveredHeatW / 1000, 2)<small>@T("kW")</small></div></div>
+                        <div class="kpi"><div class="k">@T("External heat")</div><div class="v">@Fmt.N(r.ExternalHeatW / 1000, 2)<small>@T("kW")</small></div></div>
+                        <div class="kpi"><div class="k">@T("Stack temperature")</div><div class="v">@Fmt.N(r.StackTemperatureK, 2)<small>@T("K")</small></div></div>
+                        <div class="kpi"><div class="k">@T("Useful efficiency")</div><div class="v">@Fmt.N(100 * r.UsefulEfficiency, 2)<small>%</small></div></div>
+                        <div class="kpi"><div class="k">@T("Without heat recovery")</div><div class="v">@Fmt.N(100 * r.BaselineEfficiency, 2)<small>%</small></div></div>
+                    </div>
+                    <p class="small muted">@T("Useful output includes compressor shaft power and exported expander power. The baseline uses the same expansion with all reheat supplied externally.")</p>
+                </Card>
+            }
 
             <Card Title="@T("Compression train")" Flush="true">
                 <Aside>@T(a.ZModel)</Aside>

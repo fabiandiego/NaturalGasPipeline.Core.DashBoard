@@ -186,6 +186,63 @@ public class BridgeTests
         Assert.ThrowsAny<ArgumentException>(() => CompressorService.Analyze(gas, input));
     }
 
+    // Synthetic duty. Recovery changes the reheat source, not the turbine fuel rate.
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(10.0)]
+    [InlineData(5000.0)]
+    public void Compressor_FuelRecoveryBalancesHeatAndUsefulOutput(double capacityWPerK)
+    {
+        var gas = new GasDefinition();
+        gas.Set(Presets.Gases()[0].Composition);
+        var input = new CompressorInput
+        {
+            Drive = StationDrive.GasTurbine, TurbineEfficiencyLhv = 0.35, FuelLhvMJPerKg = 48,
+            Recovery =
+            {
+                InletPressureMPa = 6, OutletPressureMPa = 4, InletTemperatureK = 315,
+                IsentropicEfficiency = 0.8, MechanicalEfficiency = 0.96, TargetTemperatureK = 320,
+                ExhaustTemperatureK = 700, MinimumStackTemperatureK = 420, ExhaustCapacityRateWPerK = capacityWPerK
+            }
+        };
+        var plain = CompressorService.Analyze(gas, input);
+        Assert.Null(plain.Recovery);
+
+        input.Recovery.Enabled = true;
+        var station = CompressorService.Analyze(gas, input);
+        var r = station.Recovery;
+        Assert.NotNull(r);
+        Assert.Equal(plain.MassFlowKgS, station.MassFlowKgS);
+        Assert.Equal(plain.FuelMassFlowKgS, station.FuelMassFlowKgS);
+        Assert.True(r.OutletTemperatureK < 315);
+        Assert.True(r.ExpanderPowerW > 0);
+        Assert.InRange(r.StackTemperatureK, 420 - 1e-8, 700);
+        Assert.Equal(capacityWPerK * (700 - r.StackTemperatureK), r.RecoveredHeatW, 5);
+        Assert.Equal(capacityWPerK > 0, r.RecoveredHeatW > 0);
+        Assert.True(r.RecoveredHeatW + r.ExternalHeatW > 0);
+
+        double usefulW = station.ShaftPowerMW * 1e6 + r.ExpanderPowerW;
+        double inputW = station.DriverInputMW!.Value * 1e6 + r.ExternalHeatW;
+        Assert.Equal(usefulW / inputW, r.UsefulEfficiency, 9);
+        Assert.Equal(usefulW / (inputW + r.RecoveredHeatW), r.BaselineEfficiency, 9);
+    }
+
+    [Fact]
+    public void Compressor_RequiresRecoveryFieldsOnlyForOptedInTurbines()
+    {
+        var gas = new GasDefinition();
+        gas.Set(Presets.Gases()[0].Composition);
+        var input = new CompressorInput
+        {
+            Drive = StationDrive.GasTurbine, TurbineEfficiencyLhv = 0.35, FuelLhvMJPerKg = 48,
+            Recovery = { Enabled = true }
+        };
+        Assert.Throws<ArgumentException>(() => CompressorService.Analyze(gas, input));
+        input.Drive = StationDrive.ElectricMotor;
+        input.MotorEfficiency = 0.95;
+        Assert.Null(CompressorService.Analyze(gas, input).Recovery);
+    }
+
     [Fact]
     public void Mechanics_DesignPressureFollowsBarlow()
     {
