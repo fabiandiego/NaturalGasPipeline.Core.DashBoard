@@ -146,6 +146,44 @@ public class BridgeTests
         _output.WriteLine($"r = {r.OverallRatio:F3}, gas {r.GasPowerMW:F2} MW, shaft {r.ShaftPowerMW:F2} MW, T2 {r.DischargeC:F1} °C");
         Assert.Equal(r.OverallRatio, product, 6);
         Assert.True(r.ShaftPowerMW > r.GasPowerMW);
+        Assert.Null(r.DriverInputMW);
+        Assert.Null(r.FuelMassFlowKgS);
+    }
+
+    [Fact]
+    public void Compressor_DriverUsesTotalShaftDutyAndKeepsFuelSeparate()
+    {
+        var gas = new GasDefinition();
+        gas.Set(Presets.Gases()[0].Composition);
+        var input = new CompressorInput { Drive = StationDrive.ElectricMotor, MotorEfficiency = 0.96 };
+        var electric = CompressorService.Analyze(gas, input);
+        Assert.Equal(electric.ShaftPowerMW / 0.96, electric.DriverInputMW!.Value, 9);
+        Assert.Equal(0.0, electric.FuelMassFlowKgS!.Value);
+
+        input.Drive = StationDrive.GasTurbine;
+        input.TurbineEfficiencyLhv = 0.35;
+        input.FuelLhvMJPerKg = 48;
+        var turbine = CompressorService.Analyze(gas, input);
+        Assert.Equal(electric.MassFlowKgS, turbine.MassFlowKgS);
+        Assert.Equal(electric.ShaftPowerMW, turbine.ShaftPowerMW);
+        Assert.Equal(turbine.ShaftPowerMW / 0.35, turbine.DriverInputMW!.Value, 9);
+        Assert.Equal(turbine.ShaftPowerMW / (0.35 * 48), turbine.FuelMassFlowKgS!.Value, 9);
+    }
+
+    [Theory]
+    [InlineData(null, 48.0)]
+    [InlineData(0.35, null)]
+    [InlineData(0.35, 0.0)]
+    [InlineData(1.01, 48.0)]
+    public void Compressor_RejectsInvalidOrIncompleteTurbineData(double? efficiency, double? lhv)
+    {
+        var gas = new GasDefinition();
+        gas.Set(Presets.Gases()[0].Composition);
+        var input = new CompressorInput
+        {
+            Drive = StationDrive.GasTurbine, TurbineEfficiencyLhv = efficiency, FuelLhvMJPerKg = lhv
+        };
+        Assert.ThrowsAny<ArgumentException>(() => CompressorService.Analyze(gas, input));
     }
 
     [Fact]

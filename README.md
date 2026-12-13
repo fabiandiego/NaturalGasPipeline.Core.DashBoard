@@ -22,6 +22,12 @@ HTML file to open it without an internet connection.
 Pressures are absolute unless marked (g). Standard flow is in MMm³/d at the
 stated base conditions, with Z at those conditions from the selected model.
 
+Q4 defaults to shaft power only. Select an electric motor or a gas turbine
+and enter its shaft-to-input efficiency as a fraction at the operating point.
+For turbines, use the lower heating value (LHV) basis for both efficiency and
+fuel energy (MJ/kg). Core reports input power (MW) and fuel demand (kg/s)
+without withdrawing fuel from pipeline flow. Auxiliary and idle loads are excluded.
+
 ## Keeping up with the engine
 
 The engine is a git submodule (`engine/` → `NaturalGasPipeline.Core`, branch `master`).

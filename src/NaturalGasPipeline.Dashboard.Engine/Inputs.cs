@@ -229,8 +229,15 @@ public sealed class PlannerInput
     public List<RoutePoint> Route { get; set; } = new();
 }
 
+public enum StationDrive { ShaftOnly, ElectricMotor, GasTurbine }
+
 public sealed class CompressorInput
 {
+    public StationDrive Drive { get; set; }
+    public double? MotorEfficiency { get; set; }
+    public double? TurbineEfficiencyLhv { get; set; }
+    public double? FuelLhvMJPerKg { get; set; }
+
     public CompressibilityModelType ZModel { get; set; } = CompressibilityModelType.Aga8Detail;
 
     public StandardConditionsInput Standard { get; set; } = new();

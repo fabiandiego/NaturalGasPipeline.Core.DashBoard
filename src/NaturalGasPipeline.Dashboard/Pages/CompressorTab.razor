@@ -2,7 +2,7 @@
 
 <div class="page-head">
     <h1>@T("Q4 · Compressor station")</h1>
-    <p>@T("N stages with equal pressure ratios and optional intercooling (engine:") <code>CompressorStation</code> / <code>CompressorStage</code>). @T("Head with mean Z:") H = Z_avg·(R/M)·T1·(r<sup>x</sup> @T("− 1)/x. Fuel and driver consumption await the engine's machinery library.")</p>
+    <p>@T("N stages with equal pressure ratios and optional intercooling (engine:") <code>CompressorStation</code> / <code>CompressorStage</code>). @T("Head with mean Z:") H = Z_avg·(R/M)·T1·(r<sup>x</sup> − 1)/x.</p>
 </div>
 <details class="calculation-help">
     <summary>@T("How to use this calculator")</summary>
@@ -22,6 +22,17 @@
             <EnumField TEnum="CompressionEfficiencyBasis" Label="@T("Efficiency basis")" Values="EngineCatalog.EfficiencyBases" @bind-Value="I.Basis" @bind-Value:after="Recalc" />
             <NumField Label="@T(I.Basis == CompressionEfficiencyBasis.Polytropic ? "Polytropic η_p" : "Isentropic η_s")" @bind-Value="I.Efficiency" @bind-Value:after="Recalc" />
             <NumField Label="@T("Mechanical η_m")" @bind-Value="I.MechanicalEfficiency" @bind-Value:after="Recalc" />
+            <EnumField TEnum="StationDrive" Label="@T("Driver")" Values="Drives" @bind-Value="I.Drive" @bind-Value:after="Recalc" />
+            @if (I.Drive == StationDrive.ElectricMotor)
+            {
+                <OptField Label="@T("Motor efficiency (0, 1]")" Placeholder="required" @bind-Value="I.MotorEfficiency" @bind-Value:after="Recalc" />
+            }
+            else if (I.Drive == StationDrive.GasTurbine)
+            {
+                <OptField Label="@T("Turbine efficiency (LHV) (0, 1]")" Placeholder="required" @bind-Value="I.TurbineEfficiencyLhv" @bind-Value:after="Recalc" />
+                <OptField Label="@T("Fuel LHV")" Unit="@T("MJ/kg")" Placeholder="required" @bind-Value="I.FuelLhvMJPerKg" @bind-Value:after="Recalc" />
+                <p class="full small muted">@T("Use the lower heating value of the fuel. Fuel demand is separate from pipeline flow.")</p>
+            }
             <OptField Label="@T("Intercooler outlet")" Unit="°C" Placeholder="@T("no intercooling")" @bind-Value="I.IntercoolerOutletC" @bind-Value:after="Recalc" />
             <EnumField TEnum="CompressibilityModelType" Class="full" Label="@T("Z model")" Values="EngineCatalog.CompressibilityModels" @bind-Value="I.ZModel" @bind-Value:after="Recalc" />
             @if (S.CurrentPlan is { Stations.Count: > 0 } plan)
@@ -61,6 +72,14 @@
             <section class="card">
                 <div class="kpis">
                     <div class="kpi hl"><div class="k">@T("Shaft power")</div><div class="v">@Fmt.N(a.ShaftPowerMW, 2)<small>@T("MW")</small></div></div>
+                    @if (a.DriverInputMW is double power)
+                    {
+                        <div class="kpi hl"><div class="k">@T(I.Drive == StationDrive.GasTurbine ? "Thermal input (LHV)" : "Electric input")</div><div class="v">@Fmt.N(power, 2)<small>@T("MW")</small></div></div>
+                        @if (I.Drive == StationDrive.GasTurbine && a.FuelMassFlowKgS is double fuel)
+                        {
+                            <div class="kpi"><div class="k">@T("Fuel demand")</div><div class="v">@Fmt.N(fuel, 4)<small>@T("kg/s")</small></div></div>
+                        }
+                    }
                     <div class="kpi"><div class="k">@T("Gas power")</div><div class="v">@Fmt.N(a.GasPowerMW, 2)<small>@T("MW")</small></div></div>
                     <div class="kpi"><div class="k">@T("Overall ratio")</div><div class="v">@Fmt.N(a.OverallRatio, 3)</div></div>
                     <div class="kpi"><div class="k">@T("Stage ratio")</div><div class="v">@Fmt.N(a.Stages[0].Ratio, 3)</div></div>
@@ -154,6 +173,7 @@
 @code {
     private IReadOnlyList<ChartSeries> _stageSweep = Array.Empty<ChartSeries>();
 
+    private static readonly StationDrive[] Drives = Enum.GetValues<StationDrive>();
     private CompressorInput I => S.Compressor;
     private CompressorAnalysis? _a;
     private string? _error;

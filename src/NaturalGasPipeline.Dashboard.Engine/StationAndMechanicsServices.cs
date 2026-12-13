@@ -18,6 +18,8 @@ public sealed record CompressorAnalysis
     public required double DischargeC { get; init; }
     public required double GasPowerMW { get; init; }
     public required double ShaftPowerMW { get; init; }
+    public double? DriverInputMW { get; init; }
+    public double? FuelMassFlowKgS { get; init; }
     public required double? IntercoolerC { get; init; }
     public required IReadOnlyList<StageRow> Stages { get; init; }
 }
@@ -25,8 +27,24 @@ public sealed record CompressorAnalysis
 /// <summary>Question 4 of the engine: what each station is like and how much power it needs.</summary>
 public static class CompressorService
 {
+    /// <summary>
+    /// Steady station duty. Absolute pressures in MPa, temperatures in °C, standard
+    /// flow in million m³/day. Driver efficiency is a fraction at the specified
+    /// load. Turbine efficiency and fuel energy (MJ/kg) use the LHV basis.
+    /// Fuel demand (kg/s) is reported separately from the compressed stream.
+    /// </summary>
     public static CompressorAnalysis Analyze(GasDefinition gas, CompressorInput input)
     {
+        CompressorDriver? driver = input.Drive switch
+        {
+            StationDrive.ShaftOnly => null,
+            StationDrive.ElectricMotor => CompressorDriver.Electric(
+                input.MotorEfficiency ?? throw new ArgumentException("Enter the motor efficiency.")),
+            StationDrive.GasTurbine => CompressorDriver.GasTurbine(
+                input.TurbineEfficiencyLhv ?? throw new ArgumentException("Enter the turbine efficiency on an LHV basis."),
+                (input.FuelLhvMJPerKg ?? throw new ArgumentException("Enter the fuel LHV in MJ/kg.")) * 1e6),
+            _ => throw new ArgumentOutOfRangeException(nameof(input.Drive))
+        };
         GasMixture mixture = gas.ToMixture();
         MolarMass m = mixture.CalculateMolarMass();
         ICompressibilityModel z = CompressibilityModelFactory.Create(input.ZModel, mixture);
@@ -43,6 +61,7 @@ public static class CompressorService
             Pressure.FromMegapascals(input.DischargePressureMPa),
             flow);
 
+        DriverDuty? duty = driver?.Evaluate(r.ShaftPower);
         return new CompressorAnalysis
         {
             ZModel = EngineCatalog.ModelName(z, input.ZModel),
@@ -51,6 +70,8 @@ public static class CompressorService
             DischargeC = r.DischargeTemperature.DegreesCelsius,
             GasPowerMW = (double)r.GasPower.Megawatts,
             ShaftPowerMW = (double)r.ShaftPower.Megawatts,
+            DriverInputMW = duty is null ? null : (double)duty.InputPower.Megawatts,
+            FuelMassFlowKgS = duty?.FuelMassFlow.KilogramsPerSecond,
             IntercoolerC = input.IntercoolerOutletC,
             Stages = r.Stages.Select((s, i) => new StageRow(
                 i + 1,
