@@ -11,6 +11,7 @@ public class ConnectedStationTests
         var p = station.Process;
         var e = station.Energy;
         var r = e.Recovery;
+        Assert.True(r.OutsideNormalRange); // R1 has 1.0116 mol% combined butanes.
         Assert.Equal(10, p.Nodes.Count);
         double KPa(int i) => p.Nodes[i].Pressure.Kilopascals;
         Assert.Equal(20, KPa(1) - KPa(2), 7);
