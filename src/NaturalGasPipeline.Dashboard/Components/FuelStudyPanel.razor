@@ -1,0 +1,196 @@
+@inject AppState S
+@implements IDisposable
+
+<details class="calculation-help">
+    <summary>@T("F6 · Fuel design comparison")</summary>
+    <p>@T("Compare at one shaft duty. F5 uses the R1 gas and the connected train. Active gas uses your independent shaft and supply inputs.")</p>
+    <label><input type="checkbox" @bind="_active" @bind:after="Clear" /> @T("Active gas")</label>
+    <div class="form">
+        @if (_active)
+        {
+            <NumField Label="@T("Shaft power")" Unit="MW" @bind-Value="_mw" @bind-Value:after="Clear" />
+            <NumField Label="@T("Suction pressure")" Unit="MPa(a)" @bind-Value="_supply" @bind-Value:after="Clear" />
+            <NumField Label="@T("Suction temperature")" Unit="K" @bind-Value="_kelvin" @bind-Value:after="Clear" />
+        }
+        <NumField Label="@T("Minimum fuel delivery")" Unit="MPa(a)" @bind-Value="_delivery" @bind-Value:after="Clear" />
+        <NumField Label="@T("Fuel target")" Unit="K" @bind-Value="_target" @bind-Value:after="Clear" />
+        <NumField Label="@T("Installed area")" Unit="m²" Minimum="0" @bind-Value="_area" @bind-Value:after="Clear" />
+        <NumField Label="@T("Dew margin")" Unit="K" Minimum="0" @bind-Value="_margin" @bind-Value:after="Clear" />
+        <NumField Label="@T("Maximum preheat")" Unit="K" @bind-Value="_limit" @bind-Value:after="Clear" />
+        <NumField Label="@T("Downstream loss")" Unit="kPa" Minimum="0" @bind-Value="_loss" @bind-Value:after="Clear" />
+        <NumField Label="@T("Exhaust backpressure increment")" Unit="kPa" Minimum="0" @bind-Value="_back" @bind-Value:after="Clear" />
+        <OptField Label="@T("Measured LHV")" Unit="MJ/kg" @bind-Value="_lhv" @bind-Value:after="Clear" />
+        <OptField Label="@T("Fixed efficiency")" Unit="%" Placeholder="Brayton" @bind-Value="_efficiency" @bind-Value:after="Clear" />
+        <NumField Label="@T("Operating time")" Unit="h/a" Minimum="0" @bind-Value="_hours" @bind-Value:after="Clear" />
+        <EnumField TEnum="FuelObjective" Label="@T("Objective")" Values="Enum.GetValues<FuelObjective>()" @bind-Value="_objective" @bind-Value:after="Clear" />
+        @if (_objective == FuelObjective.Cost)
+        {
+            <NumField Label="@T("Fuel price")" Unit="¤/MWh" Minimum="0" @bind-Value="_fuelPrice" @bind-Value:after="Clear" />
+            <NumField Label="@T("Electricity")" Unit="¤/MWh" Minimum="0" @bind-Value="_electricPrice" @bind-Value:after="Clear" />
+            <NumField Label="@T("External heat")" Unit="¤/MWh" Minimum="0" @bind-Value="_heatPrice" @bind-Value:after="Clear" />
+        }
+    </div>
+    <button class="btn" type="button" @onclick="Run">@T("Compare designs")</button>
+    @if (_error is not null)
+    {
+        <CalculationError Message="@_error" Recovery="@T("Check the composition, pressure budget and temperature limits.")" />
+    }
+    @if (_result is { } result)
+    {
+        var p = result.Properties;
+        var valid = result.Cases.Where(c => c.Error is null).ToArray();
+        <p>@T("Shaft power") @Fmt.N(_shaftW / 1e6, 6) MW · @T("Applied LHV") @Fmt.N(result.LhvJPerKg / 1e6, 4) MJ/kg</p>
+        <p>288.15 K · 101325 Pa · LHV / HHV @Fmt.N(p.LhvJPerM3 / 1e6, 4) / @Fmt.N(p.HhvJPerM3 / 1e6, 4) MJ/m³ · @T("Combustion") @Fmt.N(p.CombustionK) K</p>
+        <p>LHV / HHV @Fmt.N(p.LhvJPerKg / 1e6, 4) / @Fmt.N(p.HhvJPerKg / 1e6, 4) MJ/kg ·
+            Wobbe (L / H) @Fmt.N(p.LowerWobbeJPerM3 / 1e6, 4) / @Fmt.N(p.UpperWobbeJPerM3 / 1e6, 4) MJ/m³ ·
+            @T("Relative density") @Fmt.N(p.RelativeDensity, 5)</p>
+        <p>@T("Stoichiometric air") @Fmt.N(p.AirKgPerKg, 4) kg/kg · CO₂ @Fmt.N(p.Co2KgPerKg, 4) kg/kg · H₂O @Fmt.N(p.WaterKgPerKg, 4) kg/kg</p>
+        <p>@T("F is the best feasible sampled case. Check hydrocarbon dew margins independently. Water and hydrates are outside this model.")</p>
+        <p>@T("Minimum preheat") @Fmt.N(result.MinimumPreheatK, 3) K</p>
+        @if (result.Cases[0] is { Error: null } baseline && result.Cases[^1] is { Error: null } best)
+        {
+            var saved = baseline.NetInputW - best.NetInputW;
+            <p><strong>@T("Savings vs valve") · @best.Name</strong> · @T("Fuel demand") @Fmt.N(100 * (baseline.FuelKgS - best.FuelKgS) / baseline.FuelKgS, 5) %
+                · @T("Net input") @Fmt.N(saved / 1000, 3) kW · @Fmt.N(saved * _hours / 1e6, 3) MWh/a
+                · CO₂ @Fmt.N((baseline.Co2KgS - best.Co2KgS) * 3.6 * _hours, 3) t/a</p>
+        }
+        @if (result.Cases.Any(c => c.OutsideNormalRange))
+        {
+            <p role="alert">@T("Fuel conditions are outside the AGA8 normal range.")</p>
+        }
+        @foreach (var failed in result.Cases.Where(c => c.Error is not null))
+        {
+            <p role="alert"><strong>@failed.Name</strong> · @Diagnostic(failed.Error!)</p>
+        }
+        @if (valid.Length > 0)
+        {
+            var max = valid.Max(c => c.NetInputW);
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>@T("Net input") [kW]</th><th>@T("Fuel demand") [kg/s]</th><th>@T("Electricity") [kW]</th><th>@T("Recovered heat") [kW]</th><th>@T("External heat") [kW]</th><th>CO₂ [kg/s]</th><th>η [%]</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in valid)
+                    {
+                        <tr><td>@c.Name<br /><meter min="0" max="@max" value="@c.NetInputW"></meter> @Fmt.N(c.NetInputW / 1000, 3)</td>
+                            <td>@Fmt.N(c.FuelKgS, 7)</td><td>@Fmt.N(c.ElectricW / 1000, 3)</td><td>@Fmt.N(c.RecoveredW / 1000, 3)</td>
+                            <td>@Fmt.N(c.TrimW / 1000, 3)</td><td>@Fmt.N(c.Co2KgS, 6)</td><td>@Fmt.N(c.Efficiency * 100, 3)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>@T("Design")</th><th>@T("Preheat") [K]</th><th>P₂ [MPa(a)]</th><th>T₂ [K]</th><th>@T("Dew point") [K]</th><th>@T("Exhaust") [K]</th><th>@T("Stack") [K]</th><th>@T("Preheat") [m²]</th><th>@T("Pressure exergy loss") [W]</th><th>Δṁ [kg/s]</th><th>ΔQ [W]</th><th>ΔE [W]</th></tr></thead>
+                    <tbody>
+                    @foreach (var c in valid)
+                    {
+                        <tr><td>@c.Name</td><td>@Fmt.N(c.PreheatK)</td><td>@Fmt.N(c.OutletPa / 1e6, 4)</td>
+                            <td>@Fmt.N(c.OutletK)</td><td>@Fmt.N(c.DewPointK)</td><td>@Fmt.N(c.ExhaustK)</td><td>@Fmt.N(c.StackK)</td>
+                            <td>@Fmt.N(c.PreheatAreaM2, 4)</td><td>@Fmt.N(c.ExergyLossW)</td>
+                            <td>@(_efficiency.HasValue ? "—" : Fmt.E(c.MassResidualKgS))</td><td>@Fmt.E(c.HeatResidualW)</td><td>@(_efficiency.HasValue ? "—" : Fmt.E(c.CycleResidualW))</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (result.Cases[^1] is { Error: null } winner)
+        {
+            <FuelStudyPath Winner="winner" Lhv="result.LhvJPerKg" ShaftW="_shaftW" />
+        }
+        <a class="btn" download="fuel-design.csv" href="@_csv">@T("Download CSV")</a>
+        <button class="btn" type="button" @onclick="Scan">@T("Sample phase boundaries")</button>
+        @if (_chart is not null)
+        {
+            <Chart Series="_chart" XLabel="T [K]" YLabel="P [MPa(a)]" W="580" H="320" />
+        }
+        @if (_scanError is not null)
+        {
+            <p role="alert">@_scanError</p>
+        }
+    }
+</details>
+
+@code {
+    private GasMixture? _gas;
+    private ChartSeries[]? _chart;
+    private string? _scanError;
+    private double _hours = 8000;
+    private double _inletPa, _electricPrice, _fuelPrice, _heatPrice;
+    private FuelObjective _objective;
+    private double _area = 1.5, _supply = 7, _kelvin = 288.15, _mw = 2.5, _delivery = 4, _target = 320;
+    private double _margin = 3, _limit = 390, _loss = 200, _back = 1, _shaftW;
+    private double? _lhv, _efficiency;
+    private bool _active;
+    private FuelComparison? _result;
+    private string? _error, _csv;
+
+    protected override void OnInitialized() => S.GasChanged += Clear;
+    public void Dispose() => S.GasChanged -= Clear;
+
+    private void Clear()
+    {
+        _result = null;
+        _chart = null;
+        _scanError = null;
+        _gas = null;
+        _error = _csv = null;
+    }
+
+    // Sample the supply pressure range in Pa. Missing roots break the curve.
+    private void Scan()
+    {
+        if (_gas is null) return;
+        try
+        {
+            var phase = new PhaseEquilibrium(_gas);
+            var dew = new List<(double, double)>();
+            var bubble = new List<(double, double)>();
+            for (int i = 1; i <= 12; i++)
+            {
+                double pa = _inletPa * i / 12;
+                dew.Add((phase.DewPointK(pa) ?? double.NaN, pa / 1e6));
+                bubble.Add((phase.BubblePointK(pa) ?? double.NaN, pa / 1e6));
+            }
+            if (!dew.Concat(bubble).Any(point => double.IsFinite(point.Item1)))
+                throw new InvalidOperationException(T("No phase boundaries found at sampled pressures."));
+            _chart = new[]
+            {
+                new ChartSeries(T("Dew point"), dew, Palette.Blue, Markers: true),
+                new ChartSeries(T("Bubble point"), bubble, Palette.Teal, Markers: true)
+            };
+            _scanError = null;
+        }
+        catch (Exception ex) { _scanError = Diagnostic(ex.Message); }
+    }
+
+    private void Run()
+    {
+        Clear();
+        try
+        {
+            if (_hours > 8784) throw new ArgumentOutOfRangeException(T("Operating time"), "0–8784 h/a");
+            var gas = _active ? S.Gas.ToMixture() : FuelStudyService.ReferenceGas();
+            var basis = _active
+                ? new FuelStudySettings(_mw * 1e6, _supply * 1e6, _kelvin, _delivery * 1e6, _target)
+                : FuelStudyService.ReferenceSettings();
+            var settings = basis with
+            {
+                DeliveryPa = _delivery * 1e6, TargetK = _target, AreaM2 = _area, LossPa = _loss * 1000,
+                DewMarginK = _margin, MaxPreheatK = _limit, BackPressurePa = _back * 1000,
+                Objective = _objective, ElectricityPerJ = _electricPrice / 3.6e9,
+                HeatPerJ = _heatPrice / 3.6e9, FuelPerJ = _fuelPrice / 3.6e9,
+                FixedEfficiency = _efficiency / 100, MeasuredLhvJPerKg = _lhv * 1e6
+            };
+            _shaftW = settings.ShaftW;
+            var study = FuelStudy.Compare(gas, settings);
+            _csv = "data:text/csv;charset=utf-8," + Uri.EscapeDataString(FuelStudyService.Export(study));
+            _result = study;
+            _inletPa = settings.InletPa;
+            _gas = gas;
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+}

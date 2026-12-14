@@ -75,6 +75,41 @@ The 200 kPa loss remains fixed. Check the mass and fuel heat residuals, which
 should both approach zero. The separator represents a dry gas pressure loss
 only. Check the single-phase assumption separately.
 
+### F6 fuel design comparison
+
+In Q4 open **F6 · Fuel design comparison** and choose **Compare designs**.
+By default the comparison uses the R1 gas and the calculated F5 shaft load.
+Select **Active gas** to supply independent shaft power, pressure and temperature
+for the current composition. Neither path changes the main compressor case.
+Pressures are absolute. The minimum turbine delivery pressure plus downstream
+loss fixes the outlet pressure of the regulator or expander.
+
+The dry composition panel uses a 298.15 K combustion basis and 288.15 K,
+101325 Pa metering conditions. An optional measured LHV replaces the energy
+input only. Leave fixed efficiency blank for the preliminary Brayton model.
+Fixed efficiency uses the specified Core exhaust defaults (700 K and 5000 W/K)
+and has no cycle air, mass or energy closure results.
+
+A uses a valve, B an expander, C downstream recovery, D upstream recovery,
+and E an equal area split. F ranks feasible cases including intermediate splits
+at 10% increments. Select net input, electricity, fuel, external heat, efficiency,
+pressure reduction exergy loss or cost. For cost, enter prices in a common currency
+per MWh. Fuel and purchased heat are charged and electricity is credited.
+Net input equals LHV input plus external heating duty less exported electricity.
+A negative saving means an increase. Annual energy and direct CO₂ differences
+hold the selected duty constant over the entered operating hours. CO₂ includes
+incoming CO₂. F versus A is available only if both are feasible.
+
+The winning P–T and T–s plots preserve Core flow order. Temperature by state
+uses the numbered stream locations. The ribbon widths partition fuel heating
+only. Shaft loads, LHV input and exported electricity appear separately.
+
+Inspect minimum preheat, upstream area, pressure exergy loss and the mass,
+heater and cycle residuals. **Sample phase boundaries** requests 12 discrete
+pressures up to supply. Gaps are unresolved roots. This screening does not
+evaluate water, hydrates or guarantee dry operation. **Download CSV** exports
+SI results with reasons and blank numeric cells for infeasible configurations.
+
 ## Keeping up with the engine
 
 The engine is a git submodule (`engine/` → `NaturalGasPipeline.Core`, branch `master`).

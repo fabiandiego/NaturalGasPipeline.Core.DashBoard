@@ -1,0 +1,60 @@
+@* Preserve Core's flow order, including repeated temperatures and pressures. *@
+<div class="grid cols-2">
+    <Chart Series="_pt" Title="P–T" XLabel="T [K]" YLabel="P [MPa(a)]" W="460" H="290" />
+    <Chart Series="_ts" Title="T–s" XLabel="s [J/(kg·K)]" YLabel="T [K]" W="460" H="290" />
+    <Chart Series="_heat" Title="@T("Fuel temperature by state")" XLabel="@T("State")" YLabel="T [K]" W="460" H="290" />
+    <div>
+        <p><strong>@T("Fuel heating") · kW</strong></p>
+        @if (Winner.RecoveredW + Winner.TrimW > 0)
+        {
+            <svg viewBox="0 0 450 255" role="img" aria-label="@T("Fuel heating")">
+                @foreach (var branch in _branches)
+                {
+                    <g>
+                        <path d="@branch.Path" fill="none" stroke="@branch.Color" stroke-width="@Fmt.S(branch.Width)" opacity=".72" />
+                        <text x="146" y="@branch.Y" text-anchor="end" font-size="12">@T(branch.Name)</text>
+                        <text x="146" y="@(branch.Y + 14)" text-anchor="end" font-size="12">@Fmt.N(branch.Watts / 1000, 3)</text>
+                    </g>
+                }
+                <rect x="335" y="85" width="6" height="90" fill="@Palette.Navy" />
+                <text x="350" y="135" font-size="14">@Fmt.N((Winner.RecoveredW + Winner.TrimW) / 1000, 3) kW</text>
+            </svg>
+        }
+        <p>@T("Fuel demand") · LHV @Fmt.N(Winner.FuelKgS * Lhv / 1000, 3) kW</p>
+        <p>@T("Shaft power") @Fmt.N(ShaftW / 1000, 3) kW</p>
+        <p>@T("Expander") @Fmt.N(Winner.ExpanderW / 1000, 3) kW → @T("Electricity") @Fmt.N(Winner.ElectricW / 1000, 3) kW</p>
+    </div>
+</div>
+<p class="small muted">@string.Join(" → ", Winner.Path.Select((state, i) => $"{i + 1} {T(state.Location)}"))</p>
+
+@code {
+    [Parameter, EditorRequired] public FuelAlternative Winner { get; set; } = default!;
+    [Parameter] public double Lhv { get; set; }
+    [Parameter] public double ShaftW { get; set; }
+    private ChartSeries[] _pt = [], _ts = [], _heat = [];
+    private readonly List<(string Name, string Path, string Color, double Width, int Y, double Watts)> _branches = [];
+
+    protected override void OnParametersSet()
+    {
+        var path = Winner.Path;
+        _pt = [new ChartSeries(Winner.Name, path.Select(s => (s.TemperatureK, s.PressurePa / 1e6)).ToArray(), Palette.Blue, Markers: true)];
+        _ts = [new ChartSeries(Winner.Name, path.Select(s => (s.EntropyJPerKgK, s.TemperatureK)).ToArray(), Palette.Teal, Markers: true)];
+        _heat = [new ChartSeries(Winner.Name, path.Select((s,i) => ((double)i + 1, s.TemperatureK)).ToArray(), Palette.Flame, Markers: true)];
+
+        // The ribbons partition only fuel heating duty, in W. Shaft and LHV streams are separate.
+        _branches.Clear();
+        double total = Winner.RecoveredW + Winner.TrimW;
+        if (total <= 0) return;
+        double top = 85;
+        void Branch(string name, double watts, string color, int y)
+        {
+            double width = watts / total * 90;
+            string target = Fmt.S(top + width / 2);
+            _branches.Add((name, $"M155 {y} C245 {y} 245 {target} 335 {target}", color, width, y, watts));
+            top += width;
+        }
+        Branch("Preheat", Winner.PreheatW, Palette.Blue, 46);
+        Branch("Reheat", Winner.RecoveredW - Winner.PreheatW, Palette.Teal, 130);
+        Branch("External heat", Winner.TrimW, Palette.Flame, 208);
+    }
+}
