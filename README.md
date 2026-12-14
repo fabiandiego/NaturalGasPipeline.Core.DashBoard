@@ -56,6 +56,25 @@ can reach the target, an external heater must supply the shortfall.
 Zero installed area disables heat transfer while retaining the pressure drop.
 Clear the option to return to the ideal recovery ceiling with zero pressure loss.
 
+### F5 connected station check
+
+In Q4, expand **F5 · Connected station check** and click **Run connected station**.
+This synthetic case uses the R1 composition with AGA8 DETAIL, Lee viscosity
+and k = 1.28. It leaves the active case unchanged. Compare with the F5 station
+in Unity using R1. Five level 50 m pipes (400 mm bore, 0.0457 mm roughness)
+join a separator, open isolation valve, compressor package and air cooler.
+Specified pressure drops are 20, 5 and 45 kPa respectively for the separator,
+valve and cooler. Pressure ratio is 1.25, polytropic efficiency 82% and
+mechanical efficiency 98%.
+
+The station takes fuel upstream of the first pipe. Supply equals 75 kg/s
+delivered plus fuel demand. The 36% turbine drives the package, using 50 MJ/kg
+LHV fuel conditioned to 4 MPa(a) and 320 K. Change the installed area from
+0.2 m² to zero to verify that external heating replaces exhaust recovery.
+The 200 kPa loss remains fixed. Check the mass and fuel heat residuals, which
+should both approach zero. The separator represents a dry gas pressure loss
+only. Check the single-phase assumption separately.
+
 ## Keeping up with the engine
 
 The engine is a git submodule (`engine/` → `NaturalGasPipeline.Core`, branch `master`).

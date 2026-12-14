@@ -1,0 +1,70 @@
+<details class="calculation-help">
+    <summary>@T("F5 · Connected station check")</summary>
+    <p>@T("Synthetic R1 gas train at 7 MPa(a), 288.15 K and 75 kg/s delivered. This check is independent of the case below. Fuel comes from the inlet before the separator.")</p>
+    <div class="form">
+        <NumField Label="@T("Installed area")" Unit="m²" Minimum="0" @bind-Value="_area" @bind-Value:after="Run" />
+        <button class="btn" type="button" @onclick="Run">@T("Run connected station")</button>
+    </div>
+    @if (_error is not null)
+    {
+        <CalculationError Message="@_error" Recovery="@T("Restore the reference area of 0.2 m² and repeat the calculation.")" />
+    }
+    else if (_result is { } result)
+    {
+        var energy = result.Energy;
+        var duty = energy.Recovery;
+        var nodes = result.Process.Nodes;
+        <div class="kpis">
+            <div class="kpi"><div class="k">@T("Supply including fuel")</div><div class="v">@Fmt.N(energy.SupplyKgS, 6)<small>@T("kg/s")</small></div></div>
+            <div class="kpi"><div class="k">@T("Fuel demand")</div><div class="v">@Fmt.N(energy.FuelKgS, 6)<small>@T("kg/s")</small></div></div>
+            <div class="kpi"><div class="k">@T("Shaft power")</div><div class="v">@Fmt.N((double)result.Process.CompressorShaftPower.Megawatts, 6)<small>@T("MW")</small></div></div>
+            <div class="kpi"><div class="k">@T("Exported power")</div><div class="v">@Fmt.N(duty.ExpanderPowerW / 1000, 3)<small>@T("kW")</small></div></div>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>@T("Process outlet or fuel port")</th><th class="num">@T("MPa(a)")</th><th class="num">@T("K")</th><th class="num">@T("kg/s")</th></tr></thead>
+                <tbody>
+                    @for (int i = 0; i < nodes.Count; i++)
+                    {
+                        var node = nodes[i];
+                        <tr><td>@T(node.Name)</td><td class="num">@Fmt.N(node.Pressure.Megapascals, 6)</td><td class="num">@Fmt.N(node.Temperature.Kelvins, 3)</td><td class="num">@Fmt.N(energy.ProcessKgS, 6)</td></tr>
+                    }
+                    @foreach (var port in energy.FuelPorts)
+                    {
+                        <tr><td><code>@port.Key</code></td><td class="num">@Fmt.N(port.Value.PressurePa / 1e6, 6)</td><td class="num">@Fmt.N(port.Value.TemperatureK, 3)</td><td class="num">@Fmt.N(port.Value.MassFlowKgS, 6)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p>@T("Fuel heating") @Fmt.N(energy.FuelHeatingW / 1000, 3) @T("kW") · @T("Recovered heat") @Fmt.N(duty.RecoveredHeatW / 1000, 3) @T("kW") · @T("External heat") @Fmt.N(duty.ExternalHeatW / 1000, 3) @T("kW")</p>
+        <p>@T("Mass residual") @Fmt.E(energy.MassResidualKgS) @T("kg/s") · @T("Heat residual") @Fmt.E(energy.HeatResidualW) @T("W")</p>
+        @if (duty.OutsideNormalRange)
+        {
+            <p role="alert">@T("Fuel conditions are outside the AGA8 normal range.")</p>
+        }
+        @foreach (var warning in result.Process.Warnings)
+        {
+            <p>@Diagnostic(warning)</p>
+        }
+    }
+</details>
+
+@code {
+    private double _area = 0.2;
+    private ConnectedStationAnalysis? _result;
+    private string? _error;
+
+    private void Run()
+    {
+        try
+        {
+            _result = ConnectedStationService.Run(_area);
+            _error = null;
+        }
+        catch (Exception ex)
+        {
+            _result = null;
+            _error = ex.Message;
+        }
+    }
+}
