@@ -78,7 +78,10 @@ only. Check the single-phase assumption separately.
 ### F6 fuel design comparison
 
 In Q4 open **F6 · Fuel design comparison** and choose **Compare designs**.
-By default the comparison uses the R1 gas and the calculated F5 shaft load.
+By default the comparison uses the R1 gas and the calculated F5 shaft load
+with 0.2 m² installed, matching Unity. **Backpressure sensitivity** samples zero,
+half, the entered and double the additional exhaust resistance. Negative net
+input differences mean lower demand than the valve at the same delivery duty.
 Select **Active gas** to supply independent shaft power, pressure and temperature
 for the current composition. Neither path changes the main compressor case.
 Pressures are absolute. The minimum turbine delivery pressure plus downstream

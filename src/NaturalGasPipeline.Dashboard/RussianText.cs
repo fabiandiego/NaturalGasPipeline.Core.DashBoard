@@ -45,6 +45,8 @@ internal static class RussianText
         ["Stack"] = "На выходе в дымовую трубу",
         ["Pressure exergy loss"] = "Потери эксергии при понижении давления",
         ["Download CSV"] = "Скачать CSV",
+        ["Backpressure sensitivity"] = "Чувствительность к противодавлению",
+        ["Net input relative to valve"] = "Разность потребляемой мощности относительно клапана",
         ["Sample phase boundaries"] = "Рассчитать фазовые границы",
         ["No phase boundaries found at sampled pressures."] = "При выбранных давлениях фазовые границы не найдены.",
         ["Bubble point"] = "Точка кипения",

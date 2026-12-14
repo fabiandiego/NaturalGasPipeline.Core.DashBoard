@@ -7,7 +7,7 @@ namespace NaturalGasPipeline.Dashboard.Engine;
 public static class FuelStudyService
 {
     /// <summary>R1 composition and the F5 process at 7 MPa absolute, 288.15 K, 75 kg/s. Surface in m².</summary>
-    public static FuelComparison Run(double areaM2 = 1.5) =>
+    public static FuelComparison Run(double areaM2 = .2) =>
         FuelStudy.Compare(ReferenceGas(), ReferenceSettings() with { AreaM2 = areaM2 });
 
     /// <summary>Dry mole fractions of the mapped R1 example.</summary>
@@ -20,7 +20,16 @@ public static class FuelStudyService
 
     /// <summary>Use the actual F5 shaft load (W), supply and delivery pressures (Pa absolute) and temperatures (K).</summary>
     public static FuelStudySettings ReferenceSettings() =>
-        new((double)ConnectedStationService.Run().Process.CompressorShaftPower.Watts, 7e6, 288.15, 4e6, 320);
+        new((double)ConnectedStationService.Run().Process.CompressorShaftPower.Watts, 7e6, 288.15, 4e6, 320) { AreaM2 = .2 };
+
+    /// <summary>Bracket the selected exhaust loss (Pa) at fixed shaft W, gas, surface m² and delivery state.</summary>
+    public static IEnumerable<(double Pa, FuelComparison Study)> Sensitivity(GasMixture gas, FuelStudySettings settings)
+    {
+        if (settings.FixedEfficiency.HasValue)
+            throw new ArgumentException("A fixed efficiency cannot predict a backpressure penalty.");
+        foreach (var pa in new[] { 0d, settings.BackPressurePa / 2, settings.BackPressurePa, 2 * settings.BackPressurePa }.Distinct())
+            yield return (pa, FuelStudy.Compare(gas, settings with { BackPressurePa = pa }));
+    }
 
     /// <summary>Invariant SI CSV. Rejected designs retain their diagnostics with blank numeric cells.</summary>
     public static string Export(FuelComparison study)

@@ -99,6 +99,31 @@
         }
         <a class="btn" download="fuel-design.csv" href="@_csv">@T("Download CSV")</a>
         <button class="btn" type="button" @onclick="Scan">@T("Sample phase boundaries")</button>
+        @if (!_efficiency.HasValue && _back > 0 && _area > 0)
+        {
+            <button type="button" class="btn" @onclick="Sweep" disabled="@(_sweep.Count > 0)">@T("Backpressure sensitivity")</button>
+            @if (_sweep.Count > 0)
+            {
+                <p>@T("Net input relative to valve") · kW</p>
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead><tr><th>ΔP [Pa]</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>@T("Design")</th></tr></thead>
+                        <tbody>
+                        @foreach (var entry in _sweep)
+                        {
+                            var cases = entry.Study.Cases;
+                            <tr><td>@Fmt.N(entry.Pa)</td>
+                            @foreach (var point in cases.Skip(1))
+                            {
+                                <td>@(cases[0].Error == null && point.Error == null ? Fmt.N((point.NetInputW - cases[0].NetInputW) / 1000, 3) : "—")</td>
+                            }
+                            <td>@cases[^1].Name</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
         @if (_chart is not null)
         {
             <Chart Series="_chart" XLabel="T [K]" YLabel="P [MPa(a)]" W="580" H="320" />
@@ -112,12 +137,32 @@
 
 @code {
     private GasMixture? _gas;
+    private FuelStudySettings? _settings;
+    private readonly List<(double Pa, FuelComparison Study)> _sweep = new();
+
+    private async Task Sweep()
+    {
+        var settings = _settings;
+        if (_gas == null || settings == null) return;
+        _sweep.Clear();
+        try
+        {
+            foreach (var point in FuelStudyService.Sensitivity(_gas, settings))
+            {
+                if (!ReferenceEquals(settings, _settings)) return;
+                _sweep.Add(point);
+                StateHasChanged();
+                await Task.Delay(1);
+            }
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
     private ChartSeries[]? _chart;
     private string? _scanError;
     private double _hours = 8000;
     private double _inletPa, _electricPrice, _fuelPrice, _heatPrice;
     private FuelObjective _objective;
-    private double _area = 1.5, _supply = 7, _kelvin = 288.15, _mw = 2.5, _delivery = 4, _target = 320;
+    private double _area = .2, _supply = 7, _kelvin = 288.15, _mw = 2.5, _delivery = 4, _target = 320;
     private double _margin = 3, _limit = 390, _loss = 200, _back = 1, _shaftW;
     private double? _lhv, _efficiency;
     private bool _active;
@@ -129,6 +174,8 @@
 
     private void Clear()
     {
+        _sweep.Clear();
+        _settings = null;
         _result = null;
         _chart = null;
         _scanError = null;
@@ -184,6 +231,7 @@
             _shaftW = settings.ShaftW;
             var study = FuelStudy.Compare(gas, settings);
             _csv = "data:text/csv;charset=utf-8," + Uri.EscapeDataString(FuelStudyService.Export(study));
+            _settings = settings;
             _result = study;
             _inletPa = settings.InletPa;
             _gas = gas;

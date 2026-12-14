@@ -27,4 +27,23 @@ public class FuelStudyTests
         var csv = FuelStudyService.Export(result with { Cases = new[] { failed } });
         Assert.EndsWith(new string(',', 25), csv);
     }
+
+    [Fact]
+    public void R1BackpressureCanReverseTheRanking()
+    {
+        var settings = FuelStudyService.ReferenceSettings();
+        var sweep = FuelStudyService.Sensitivity(FuelStudyService.ReferenceGas(), settings).ToArray();
+        Assert.Equal(new double[] { 0, 500, 1000, 2000 }, sweep.Select(x => x.Pa));
+        foreach (var point in sweep)
+        {
+            Assert.All(point.Study.Cases, x => Assert.Null(x.Error));
+            Assert.Equal(sweep[0].Study.Cases[0].FuelKgS, point.Study.Cases[0].FuelKgS);
+        }
+        var zero = sweep[0].Study.Cases;
+        var rated = sweep[2].Study.Cases;
+        Assert.Equal(zero[0].FuelKgS, zero[2].FuelKgS);
+        Assert.True(zero[^1].NetInputW < zero[0].NetInputW);
+        Assert.True(rated[2].FuelKgS > rated[0].FuelKgS);
+        Assert.Equal(rated[0].NetInputW, rated[^1].NetInputW);
+    }
 }
