@@ -27,6 +27,27 @@ public class MachineryDesignTests
     }
 
     [Fact]
+    public void ExpanderSpeedLimitRejectsWheelWithoutDiscardingCompressor()
+    {
+        var r = MachineryDesignService.ReferenceRequest();
+        var drive = MachineryDesignService.WithExpanderLimits(r.Drive, 100000, null, 10, 1, .05, .1);
+        Assert.Equal(100000.0 / 60, drive.MaxWheelRevS);
+        Assert.Null(drive.MaxGeneratorRevS);
+        Assert.Equal(.01, drive.MinWheelM);
+        Assert.Equal(.001, drive.MinBladeM);
+        Assert.Equal(.00005, drive.ClearanceM);
+        Assert.Equal(.1, drive.MaxClearanceRatio);
+        var report = EquipmentDesign.Calculate(FuelStudyService.ReferenceGas(), r with { Drive = drive });
+        Assert.NotNull(report.Selected);
+        var wheel = Assert.Single(report.Sheets, s => s.Name == "Radial expander and generator");
+        Assert.StartsWith("Rejected", wheel.Note);
+        Assert.DoesNotContain(wheel.Values, v => v.Label == "Direct generator output");
+        var csv = MachineryDesignService.Export(report);
+        Assert.Contains("Maximum wheel speed", csv);
+        Assert.DoesNotContain("Direct generator output", csv);
+    }
+
+    [Fact]
     public void TightTipSpeedLimitRetainsDiagnosticsWithoutFabricatedPower()
     {
         var r = MachineryDesignService.ReferenceRequest() with { MaxTipMS = 1 };

@@ -56,6 +56,18 @@
         </div>
     </details>
     <details>
+        <summary>@T("Fuel expander limits")</summary>
+        <p>@T("Blank limits are unchecked. Enter clearance and its maximum fraction of blade height together.")</p>
+        <div class="form">
+            <OptField Label="@T("Maximum wheel speed")" Unit="rpm" @bind-Value="_wheelRpm" @bind-Value:after="Clear" />
+            <OptField Label="@T("Maximum direct generator speed")" Unit="rpm" @bind-Value="_generatorRpm" @bind-Value:after="Clear" />
+            <OptField Label="@T("Minimum wheel diameter")" Unit="mm" @bind-Value="_wheelMm" @bind-Value:after="Clear" />
+            <OptField Label="@T("Minimum blade height")" Unit="mm" @bind-Value="_bladeMm" @bind-Value:after="Clear" />
+            <OptField Label="@T("Clearance")" Unit="mm" @bind-Value="_clearanceMm" @bind-Value:after="Clear" />
+            <OptField Label="@T("Maximum clearance / blade height")" Unit="1" @bind-Value="_clearanceRatio" @bind-Value:after="Clear" />
+        </div>
+    </details>
+    <details>
         <summary>@T("Impeller and calibrated losses")</summary>
         <div class="form">
             <NumField Label="@T("Slip factor")" @bind-Value="_slip" @bind-Value:after="Clear" />
@@ -167,6 +179,7 @@
     private int _count = 6, _fixed;
     private double _lo = 1000, _hi = 30000, _tip = 380, _mach = 1, _maxK = 430, _dmin = .1, _dmax = 2;
     private double? _mainR, _branchR;
+    private double? _wheelRpm, _generatorRpm, _wheelMm, _bladeMm, _clearanceMm, _clearanceRatio;
     private double _ambient = 288.15, _cooler = 303.15, _delivery = 4, _fuelTarget = 320, _area = .2, _loss = 200, _back = 1;
     private double? _intercool, _fuelP, _fuelK, _sepK, _liquid, _face, _cartridge, _drop, _xt;
     private string? _error, _csv;
@@ -211,7 +224,9 @@
                 AmbientK = _ambient, CoolerTargetK = _cooler, FuelDeliveryPa = _delivery * 1e6,
                 FuelTargetK = _fuelTarget, FuelAreaM2 = _area, FuelLossPa = _loss * 1000,
                 BackPressurePa = _back * 1000,
-                Drive = new DriveCriteria(MainResistance: _mainR, RecoveryResistance: _branchR),
+                Drive = MachineryDesignService.WithExpanderLimits(
+                    basis.Drive with { MainResistance = _mainR, RecoveryResistance = _branchR },
+                    _wheelRpm, _generatorRpm, _wheelMm, _bladeMm, _clearanceMm, _clearanceRatio),
                 Geometry = basis.Geometry with
                 {
                     SlipFactor = _slip, OpenFraction = _open, HubEyeRatio = _hub, DiffuserRatio = _diffuser,

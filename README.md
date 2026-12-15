@@ -101,6 +101,15 @@ efficiency sensitivity control is disabled. Design limits are preliminary assump
 filter and valve inputs for their respective sheets. Missing data can leave an
 auxiliary unresolved even with a feasible compressor.
 
+Open **Fuel expander limits** to check the case C wheel separately from the
+compressor. Enter speed ceilings in rpm, dimensions in mm and a clearance
+fraction (0.05 means 5% of inlet blade height). Supply both clearance fields
+together. Blank limits remain unchecked. For example, try a hypothetical
+100,000 rpm wheel limit on R1. The compressor stays selected but the radial
+expander sheet rejects the wheel and withholds direct generator output.
+The CSV records the supplied limits in rev/s, m and fractions. Passing these
+checks alone does not establish mechanical feasibility.
+
 Inspect rejection reasons, warnings and shaft demand. For the selected train,
 T–s connects total stage states in flow order. Expand each stage to inspect
 the diffuser outline, impeller, eye and hub and the outlet velocity triangle.

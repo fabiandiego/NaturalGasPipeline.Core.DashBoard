@@ -20,6 +20,20 @@ public static class MachineryDesignService
         };
     }
 
+    /// <summary>Convert optional radial wheel and direct generator limits from rpm and mm to rev/s
+    /// and m. Clearance divided by inlet blade height is a fraction. Blank limits remain unset.</summary>
+    public static DriveCriteria WithExpanderLimits(DriveCriteria drive, double? maxWheelRpm,
+        double? maxGeneratorRpm, double? minWheelMm, double? minBladeMm, double? clearanceMm,
+        double? maxClearanceRatio) => drive with
+    {
+        MaxWheelRevS = maxWheelRpm / 60,
+        MaxGeneratorRevS = maxGeneratorRpm / 60,
+        MinWheelM = minWheelMm / 1000,
+        MinBladeM = minBladeMm / 1000,
+        ClearanceM = clearanceMm / 1000,
+        MaxClearanceRatio = maxClearanceRatio
+    };
+
     /// <summary>F5 duty in SI and dry R1 composition. No vendor data.</summary>
     public static DesignReport Run() => EquipmentDesign.Calculate(FuelStudyService.ReferenceGas(), ReferenceRequest());
 
@@ -93,6 +107,13 @@ public static class MachineryDesignService
         Add("Duty", "Assumed", "Fuel surface", r.FuelAreaM2, "m²");
         Add("Duty", "Assumed", "Fuel loss", r.FuelLossPa, "Pa");
         Add("Duty", "Assumed", "Exhaust backpressure increment", r.BackPressurePa, "Pa");
+        var d = r.Drive;
+        if (d.MaxWheelRevS != null) Add("Duty", "Limit", "Maximum wheel speed", d.MaxWheelRevS, "rev/s");
+        if (d.MaxGeneratorRevS != null) Add("Duty", "Limit", "Maximum direct generator speed", d.MaxGeneratorRevS, "rev/s");
+        if (d.MinWheelM != null) Add("Duty", "Limit", "Minimum wheel diameter", d.MinWheelM, "m");
+        if (d.MinBladeM != null) Add("Duty", "Limit", "Minimum blade height", d.MinBladeM, "m");
+        if (d.ClearanceM != null) Add("Duty", "Assumed", "Clearance", d.ClearanceM, "m");
+        if (d.MaxClearanceRatio != null) Add("Duty", "Limit", "Maximum clearance / blade height", d.MaxClearanceRatio, "1");
         foreach (var warning in report.Warnings) Add("Design", "Warning", "", null, "", warning);
         foreach (var option in report.Candidates)
         {
