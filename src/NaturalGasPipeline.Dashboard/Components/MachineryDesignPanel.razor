@@ -65,7 +65,10 @@
             <OptField Label="@T("Minimum blade height")" Unit="mm" @bind-Value="_bladeMm" @bind-Value:after="Clear" />
             <OptField Label="@T("Clearance")" Unit="mm" @bind-Value="_clearanceMm" @bind-Value:after="Clear" />
             <OptField Label="@T("Maximum clearance / blade height")" Unit="1" @bind-Value="_clearanceRatio" @bind-Value:after="Clear" />
+            <OptField Label="@T("Minimum radial velocity / inlet tip speed")" Unit="1" @bind-Value="_minRadialRatio" @bind-Value:after="Clear" />
+            <OptField Label="@T("Minimum exit tip / inlet diameter")" Unit="1" @bind-Value="_minExitTipRatio" @bind-Value:after="Clear" />
         </div>
+        <p>@T("To search for an alternative wheel, enter both positive minimum ratios. Use at most 0.25 for velocity and 0.65 for diameter.")</p>
     </details>
     <details>
         <summary>@T("Impeller and calibrated losses")</summary>
@@ -179,6 +182,7 @@
     private int _count = 6, _fixed;
     private double _lo = 1000, _hi = 30000, _tip = 380, _mach = 1, _maxK = 430, _dmin = .1, _dmax = 2;
     private double? _mainR, _branchR;
+    private double? _minRadialRatio, _minExitTipRatio;
     private double? _wheelRpm, _generatorRpm, _wheelMm, _bladeMm, _clearanceMm, _clearanceRatio;
     private double _ambient = 288.15, _cooler = 303.15, _delivery = 4, _fuelTarget = 320, _area = .2, _loss = 200, _back = 1;
     private double? _intercool, _fuelP, _fuelK, _sepK, _liquid, _face, _cartridge, _drop, _xt;
@@ -225,7 +229,11 @@
                 FuelTargetK = _fuelTarget, FuelAreaM2 = _area, FuelLossPa = _loss * 1000,
                 BackPressurePa = _back * 1000,
                 Drive = MachineryDesignService.WithExpanderLimits(
-                    basis.Drive with { MainResistance = _mainR, RecoveryResistance = _branchR },
+                    basis.Drive with
+                    {
+                        MainResistance = _mainR, RecoveryResistance = _branchR,
+                        MinRadialRatio = _minRadialRatio, MinExitTipRatio = _minExitTipRatio
+                    },
                     _wheelRpm, _generatorRpm, _wheelMm, _bladeMm, _clearanceMm, _clearanceRatio),
                 Geometry = basis.Geometry with
                 {

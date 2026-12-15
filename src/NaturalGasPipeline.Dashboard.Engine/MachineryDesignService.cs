@@ -114,6 +114,8 @@ public static class MachineryDesignService
         if (d.MinBladeM != null) Add("Duty", "Limit", "Minimum blade height", d.MinBladeM, "m");
         if (d.ClearanceM != null) Add("Duty", "Assumed", "Clearance", d.ClearanceM, "m");
         if (d.MaxClearanceRatio != null) Add("Duty", "Limit", "Maximum clearance / blade height", d.MaxClearanceRatio, "1");
+        if (d.MinRadialRatio != null) Add("Duty", "Limit", "Minimum radial velocity / inlet tip speed", d.MinRadialRatio, "1");
+        if (d.MinExitTipRatio != null) Add("Duty", "Limit", "Minimum exit tip / inlet diameter", d.MinExitTipRatio, "1");
         foreach (var warning in report.Warnings) Add("Design", "Warning", "", null, "", warning);
         foreach (var option in report.Candidates)
         {

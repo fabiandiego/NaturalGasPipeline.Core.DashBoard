@@ -110,6 +110,14 @@ expander sheet rejects the wheel and withholds direct generator output.
 The CSV records the supplied limits in rev/s, m and fractions. Passing these
 checks alone does not establish mechanical feasibility.
 
+For a single-stage alternative, keep the 100,000 rpm wheel limit and set
+minimum blade height to 1 mm. Try 0.06 for minimum radial velocity divided by
+inlet tip speed and 0.20 for minimum exit tip diameter divided by inlet
+diameter. Both fractions must be positive and at most 0.25 and 0.65
+respectively. Leave both blank to skip the search. Compare **Radial wheel
+alternative** with the rejected original in the report or CSV. Case C
+efficiency stays fixed, so the search alone cannot demonstrate energy savings.
+
 Inspect rejection reasons, warnings and shaft demand. For the selected train,
 T–s connects total stage states in flow order. Expand each stage to inspect
 the diffuser outline, impeller, eye and hub and the outlet velocity triangle.

@@ -48,6 +48,25 @@ public class MachineryDesignTests
     }
 
     [Fact]
+    public void R1SearchRetainsRejectedWheelAndExportsConstrainedAlternative()
+    {
+        var r = MachineryDesignService.ReferenceRequest();
+        var drive = MachineryDesignService.WithExpanderLimits(
+            r.Drive with { MinRadialRatio = .06, MinExitTipRatio = .20 }, 100000, null, null, 1, null, null);
+        var report = EquipmentDesign.Calculate(FuelStudyService.ReferenceGas(), r with { Drive = drive });
+        var original = Assert.Single(report.Sheets, s => s.Name == "Radial expander and generator");
+        Assert.StartsWith("Rejected", original.Note);
+        var alternative = Assert.Single(report.Sheets, s => s.Name == "Radial wheel alternative");
+        double Value(string label) => Assert.Single(alternative.Values, v => v.Label == label).Value;
+        Assert.InRange(Value("Wheel speed"), double.Epsilon, 100000.0 / 60);
+        Assert.True(Value("Blade height") >= .001);
+        var csv = MachineryDesignService.Export(report);
+        Assert.Contains("Minimum radial velocity / inlet tip speed", csv);
+        Assert.Contains("Minimum exit tip / inlet diameter", csv);
+        Assert.Contains("Radial wheel alternative", csv);
+    }
+
+    [Fact]
     public void TightTipSpeedLimitRetainsDiagnosticsWithoutFabricatedPower()
     {
         var r = MachineryDesignService.ReferenceRequest() with { MaxTipMS = 1 };
