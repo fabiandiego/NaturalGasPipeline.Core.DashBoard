@@ -1,0 +1,64 @@
+<div class="table-wrap">
+    <table class="data">
+        <thead><tr><th>#</th><th>P₁ → P₂ [MPa(a)]</th><th>T₁ → T₂ [K]</th><th>Q₁ [m³/s]</th><th>Hₚ [kJ/kg]</th><th>Δh₀ [kJ/kg]</th><th>D₂ [mm]</th><th>b₂ [mm]</th><th>U₂ [m/s]</th><th>Mach</th><th>φ</th><th>ψ</th></tr></thead>
+        <tbody>
+        @foreach (var s in Design.Stages)
+        {
+            <tr>
+                <td>@s.Number</td><td>@Fmt.N(s.InletPa/1e6, 4) → @Fmt.N(s.OutletPa/1e6, 4)</td>
+                <td>@Fmt.N(s.InletK) → @Fmt.N(s.OutletK)</td><td>@Fmt.N(s.FlowM3S, 5)</td>
+                <td>@Fmt.N(s.HeadJPerKg / 1000, 3)</td><td>@Fmt.N(s.WorkJPerKg / 1000, 3)</td>
+                <td>@Fmt.N(s.DiameterM * 1000)</td><td>@Fmt.N(s.WidthM * 1000)</td>
+                <td>@Fmt.N(s.TipMS)</td><td>@Fmt.N(s.Mach, 4)</td><td>@Fmt.N(s.Phi, 4)</td><td>@Fmt.N(s.Psi, 4)</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+<Chart Series="_ts" Title="T–s" XLabel="s [J/(kg·K)]" YLabel="T [K]" W="480" H="280" />
+@foreach (var s in Design.Stages)
+{
+    var scale = 200 / s.DiffuserM;
+    var u = Fmt.S(180 * s.TipMS / Math.Max(s.TipMS, s.Cu2MS) + 35);
+    var x = Fmt.S(180 * s.Cu2MS / Math.Max(s.TipMS, s.Cu2MS) + 35);
+    var y = Fmt.S(140 - 180 * s.Cm2MS / Math.Max(s.TipMS, s.Cu2MS));
+    <details>
+        <summary>@T("Impeller and outlet velocity triangle") · @s.Number</summary>
+        <div class="grid cols-2">
+            <div>
+                <svg viewBox="0 0 230 230" role="img" aria-label="@T("Impeller")" style="max-height:230px">
+                    <g transform="translate(115 115)">
+                        <circle r="100" fill="none" stroke="@Palette.Steel" stroke-dasharray="4 3" />
+                        <circle r="@Fmt.S(s.DiameterM * scale / 2)" fill="@Palette.Blue" />
+                        <circle r="@Fmt.S(s.EyeM * scale / 2)" fill="white" />
+                        <circle r="@Fmt.S(s.HubM * scale / 2)" fill="@Palette.Teal" />
+                    </g>
+                </svg>
+                <p>D₂ / D₁s / D₁h [mm] · @Fmt.N(s.DiameterM*1000) / @Fmt.N(s.EyeM*1000) / @Fmt.N(s.HubM*1000)</p>
+            </div>
+            <div>
+                <svg viewBox="0 0 255 180" role="img" aria-label="@T("Outlet velocity triangle")" style="max-height:230px">
+                    <line x1="35" y1="140" x2="@u" y2="140" stroke="@Palette.Blue" stroke-width="3" />
+                    <line x1="@u" y1="140" x2="@x" y2="@y" stroke="@Palette.Teal" stroke-width="3" />
+                    <line x1="35" y1="140" x2="@x" y2="@y" stroke="@Palette.Flame" stroke-width="3" />
+                    <text x="110" y="160" fill="@Palette.Blue">U₂</text>
+                    <text x="@u" y="129" fill="@Palette.Teal">W₂</text>
+                    <text x="@x" y="@y" dy="-6" fill="@Palette.Navy">C₂</text>
+                </svg>
+                <p>Cᵤ₂ / Cₘ₂ [m/s] · @Fmt.N(s.Cu2MS) / @Fmt.N(s.Cm2MS)</p>
+                <p>β₁ / β₂ [°] · @Fmt.N(s.InletAngleRad * 180/Math.PI) / @Fmt.N(s.OutletAngleRad * 180/Math.PI)</p>
+            </div>
+        </div>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public CompressorOption Design { get; set; } = default!;
+    private ChartSeries[] _ts = [];
+
+    protected override void OnParametersSet() =>
+        _ts = [new ChartSeries(T("Selected"), Design.Stages.SelectMany(s => new[]
+        {
+            (s.InletEntropyJPerKgK, s.InletK), (s.OutletEntropyJPerKgK, s.OutletK)
+        }).ToArray(), Palette.Blue, Markers: true)];
+}

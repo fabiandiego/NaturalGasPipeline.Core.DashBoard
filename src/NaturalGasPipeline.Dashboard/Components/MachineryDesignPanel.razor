@@ -1,0 +1,245 @@
+@inject AppState S
+@implements IDisposable
+
+<details class="calculation-help">
+    <summary>@T("F7 · Equipment design")</summary>
+    <p>@T("Size from duty without a catalogue. F5 uses the R1 gas and the local compressor ports. Active gas uses independent duty inputs.")</p>
+    <label><input type="checkbox" @bind="_active" @bind:after="Clear" /> @T("Active gas")</label>
+    @if (_active)
+    {
+        <div class="form">
+            <NumField Label="@T("Mass flow")" Unit="kg/s" @bind-Value="_mass" @bind-Value:after="Clear" />
+            <NumField Label="@T("Suction pressure")" Unit="MPa(a)" @bind-Value="_inlet" @bind-Value:after="Clear" />
+            <NumField Label="@T("Suction temperature")" Unit="K" @bind-Value="_inletK" @bind-Value:after="Clear" />
+            <NumField Label="@T("Discharge pressure")" Unit="MPa(a)" @bind-Value="_outlet" @bind-Value:after="Clear" />
+            <OptField Label="@T("Fuel supply")" Unit="MPa(a)" Placeholder="Suction pressure" @bind-Value="_fuelP" @bind-Value:after="Clear" />
+            <OptField Label="@T("Fuel supply")" Unit="K" Placeholder="Suction temperature" @bind-Value="_fuelK" @bind-Value:after="Clear" />
+        </div>
+    }
+    <div class="form">
+        <NumField Label="@T("Polytropic η_p")" @bind-Value="_eta" @bind-Value:after="Clear" />
+        <NumField Label="@T("Mechanical η_m")" @bind-Value="_mech" @bind-Value:after="Clear" />
+        <NumField Label="φ = Q/(ND³)" @bind-Value="_flow" @bind-Value:after="Clear" />
+        <NumField Label="ψ = Δh₀/(N²D²)" @bind-Value="_work" @bind-Value:after="Clear" />
+        <EnumField TEnum="StageDistribution" Label="@T("Stage distribution")" Values="Enum.GetValues<StageDistribution>()" @bind-Value="_distribution" @bind-Value:after="Clear" />
+        <IntField Label="@T("Maximum stages")" Min="1" Max="20" @bind-Value="_count" @bind-Value:after="Clear" />
+        <IntField Label="@T("Fixed stages (0 auto)")" Min="0" Max="20" @bind-Value="_fixed" @bind-Value:after="Clear" />
+        <OptField Label="@T("Intercooler outlet")" Unit="K" Placeholder="Off" @bind-Value="_intercool" @bind-Value:after="Clear" />
+    </div>
+    <details>
+        <summary>@T("Design limits and auxiliaries")</summary>
+        <div class="form">
+            <NumField Label="@T("Min speed")" Unit="rpm" @bind-Value="_lo" @bind-Value:after="Clear" />
+            <NumField Label="@T("Max speed")" Unit="rpm" @bind-Value="_hi" @bind-Value:after="Clear" />
+            <NumField Label="D₂ min" Unit="m" @bind-Value="_dmin" @bind-Value:after="Clear" />
+            <NumField Label="D₂ max" Unit="m" @bind-Value="_dmax" @bind-Value:after="Clear" />
+            <NumField Label="U₂ max" Unit="m/s" @bind-Value="_tip" @bind-Value:after="Clear" />
+            <NumField Label="Mach max" @bind-Value="_mach" @bind-Value:after="Clear" />
+            <NumField Label="T₂ max" Unit="K" @bind-Value="_maxK" @bind-Value:after="Clear" />
+            <NumField Label="@T("Driver margin")" Unit="%" @bind-Value="_margin" @bind-Value:after="Clear" />
+            <NumField Label="@T("Allowable shear")" Unit="MPa" @bind-Value="_shear" @bind-Value:after="Clear" />
+            <NumField Label="@T("Ambient")" Unit="K" @bind-Value="_ambient" @bind-Value:after="Clear" />
+            <NumField Label="@T("Cooler target")" Unit="K" @bind-Value="_cooler" @bind-Value:after="Clear" />
+            <NumField Label="@T("Minimum fuel delivery")" Unit="MPa(a)" @bind-Value="_delivery" @bind-Value:after="Clear" />
+            <NumField Label="@T("Fuel target")" Unit="K" @bind-Value="_fuelTarget" @bind-Value:after="Clear" />
+            <NumField Label="@T("Installed area")" Unit="m²" @bind-Value="_area" @bind-Value:after="Clear" />
+            <NumField Label="@T("Downstream loss")" Unit="kPa" @bind-Value="_loss" @bind-Value:after="Clear" />
+            <NumField Label="@T("Exhaust backpressure increment")" Unit="kPa" @bind-Value="_back" @bind-Value:after="Clear" />
+            <OptField Label="@T("Main exhaust resistance")" Unit="Pa/(kg/s)²" Placeholder="Off" @bind-Value="_mainR" @bind-Value:after="Clear" />
+            <OptField Label="@T("Recovery branch resistance")" Unit="Pa/(kg/s)²" Placeholder="Off" @bind-Value="_branchR" @bind-Value:after="Clear" />
+            <OptField Label="@T("Separator K")" Unit="m/s" @bind-Value="_sepK" @bind-Value:after="Clear" />
+            <OptField Label="@T("Liquid density")" Unit="kg/m³" @bind-Value="_liquid" @bind-Value:after="Clear" />
+            <OptField Label="@T("Filter face velocity")" Unit="m/s" @bind-Value="_face" @bind-Value:after="Clear" />
+            <OptField Label="@T("Cartridge area")" Unit="m²" @bind-Value="_cartridge" @bind-Value:after="Clear" />
+            <OptField Label="@T("Valve pressure drop")" Unit="kPa" @bind-Value="_drop" @bind-Value:after="Clear" />
+            <OptField Label="xT" @bind-Value="_xt" @bind-Value:after="Clear" />
+        </div>
+    </details>
+    <details>
+        <summary>@T("Impeller and calibrated losses")</summary>
+        <div class="form">
+            <NumField Label="@T("Slip factor")" @bind-Value="_slip" @bind-Value:after="Clear" />
+            <NumField Label="@T("Open fraction")" @bind-Value="_open" @bind-Value:after="Clear" />
+            <NumField Label="D₁h / D₁s" @bind-Value="_hub" @bind-Value:after="Clear" />
+            <NumField Label="D₃ / D₂" @bind-Value="_diffuser" @bind-Value:after="Clear" />
+            <IntField Label="@T("Blades")" Min="2" Max="1000" @bind-Value="_blades" @bind-Value:after="Clear" />
+            <NumField Label="@T("Thickness")" Unit="mm" @bind-Value="_thickness" @bind-Value:after="Clear" />
+            <OptField Label="@T("Disk stress limit")" Unit="MPa" @bind-Value="_stress" @bind-Value:after="Clear" />
+        </div>
+        <label><input type="checkbox" @bind="_losses" @bind:after="Clear" /> @T("Use four calibrated loss coefficients")</label>
+        @if (_losses)
+        {
+            <div class="form">
+                <OptField Label="@T("Incidence")" Placeholder="required" @bind-Value="_incidence" @bind-Value:after="Clear" />
+                <OptField Label="@T("Passage")" Placeholder="required" @bind-Value="_passage" @bind-Value:after="Clear" />
+                <OptField Label="@T("Diffusion")" Placeholder="required" @bind-Value="_diffusion" @bind-Value:after="Clear" />
+                <OptField Label="@T("Collector")" Placeholder="required" @bind-Value="_collector" @bind-Value:after="Clear" />
+            </div>
+        }
+    </details>
+    <button class="btn" type="button" @onclick="Run">@T("Size equipment")</button>
+    @if (_error is not null)
+    {
+        <CalculationError Message="@_error" Recovery="@T("Review duty and design limits.")" />
+    }
+    @if (_report is { } report)
+    {
+        var r = report.Request;
+        <p>@Fmt.N(r.MassKgS, 5) kg/s · @Fmt.N(r.InletPa / 1e6, 6) MPa(a) · @Fmt.N(r.InletK, 3) K → @Fmt.N(r.OutletPa / 1e6, 6) MPa(a)</p>
+        @foreach (var warning in report.Warnings)
+        {
+            <p role="alert">@T(warning)</p>
+        }
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>@T("Stages")</th><th>rpm</th><th>@T("Shaft power") [kW]</th><th>@T("Driver rating") [kW]</th><th>N·m</th><th>T₂ [K]</th><th>@T("Status")</th></tr></thead>
+                <tbody>
+                @foreach (var option in report.Candidates)
+                {
+                    <tr>
+                        <td>@option.StageCount</td>
+                        @if (option.Rejection is { } reason)
+                        {
+                            <td colspan="6">@T(reason)</td>
+                        }
+                        else
+                        {
+                            <td>@Fmt.N(option.Rpm)</td><td>@Fmt.N(option.ShaftW / 1000, 3)</td><td>@Fmt.N(option.RatingW / 1000, 3)</td>
+                            <td>@Fmt.N(option.TorqueNm)</td><td>@Fmt.N(option.OutletK)</td>
+                            <td>@(option == report.Selected ? T("Selected") : T("Feasible"))</td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (report.Selected is { } selected)
+        {
+            <MachineryStages Design="selected" />
+        }
+        else
+        {
+            <p role="alert">@T("No feasible compressor. Inspect rejected options.")</p>
+        }
+        @foreach (var sheet in report.Sheets)
+        {
+            <details>
+                <summary>@T(sheet.Name)</summary>
+                <p>@T(sheet.Note)</p>
+                <div class="table-wrap">
+                    <table class="data"><tbody>
+                    @foreach (var v in sheet.Values)
+                    {
+                        <tr><th>@T(v.Label)</th><td>@Fmt.E(v.Value, 6)</td><td>@v.Unit</td><td>@T(v.Kind)</td></tr>
+                    }
+                    </tbody></table>
+                </div>
+            </details>
+        }
+        <a class="btn" download="equipment-design.csv" href="@_csv">@T("Download CSV")</a>
+        <button class="btn" type="button" @onclick="Sweep" disabled="@_losses">@T("Efficiency sensitivity")</button>
+        @if (_sweep != null)
+        {
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>ηp</th><th>@T("Stages")</th><th>rpm</th><th>@T("Shaft power") [kW]</th><th>T₂ [K]</th></tr></thead>
+                    <tbody>
+                    @foreach (var point in _sweep)
+                    {
+                        <tr><td>@Fmt.N(point.Request.PolytropicEfficiency, 4)</td><td>@(point.Selected?.StageCount.ToString() ?? "—")</td>
+                        <td>@Fmt.N(point.Selected?.Rpm)</td><td>@Fmt.N(point.Selected?.ShaftW / 1000, 3)</td><td>@Fmt.N(point.Selected?.OutletK)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</details>
+
+@code {
+    private bool _active, _losses;
+    private double _slip = .9, _open = .94, _hub = .45, _diffuser = 1.6, _thickness = 2;
+    private int _blades = 15;
+    private double? _stress, _incidence, _passage, _diffusion, _collector;
+    private StageDistribution _distribution;
+    private double _mass = 75, _inlet = 7, _outlet = 8.75, _inletK = 288.15;
+    private double _eta = .82, _mech = .98, _flow = .3, _work = 5, _margin = 10, _shear = 40;
+    private int _count = 6, _fixed;
+    private double _lo = 1000, _hi = 30000, _tip = 380, _mach = 1, _maxK = 430, _dmin = .1, _dmax = 2;
+    private double? _mainR, _branchR;
+    private double _ambient = 288.15, _cooler = 303.15, _delivery = 4, _fuelTarget = 320, _area = .2, _loss = 200, _back = 1;
+    private double? _intercool, _fuelP, _fuelK, _sepK, _liquid, _face, _cartridge, _drop, _xt;
+    private string? _error, _csv;
+    private GasMixture? _gas;
+    private DesignReport? _report;
+    private DesignReport[]? _sweep;
+
+    protected override void OnInitialized() => S.GasChanged += Clear;
+    public void Dispose() => S.GasChanged -= Clear;
+
+    private void Clear()
+    {
+        _report = null;
+        _sweep = null;
+        _gas = null;
+        _csv = _error = null;
+    }
+
+    private void Run()
+    {
+        Clear();
+        try
+        {
+            var basis = _active
+                ? new DesignRequest(_mass, _inlet * 1e6, _inletK, _outlet * 1e6)
+                    { FuelSupplyPa = _fuelP * 1e6, FuelSupplyK = _fuelK }
+                : MachineryDesignService.ReferenceRequest();
+            StageLosses? coefficients = null;
+            if (_losses)
+            {
+                if (_incidence == null || _passage == null || _diffusion == null || _collector == null)
+                    throw new ArgumentException(T("Enter all four calibrated loss coefficients."));
+                coefficients = new StageLosses(_incidence.Value, _passage.Value, _diffusion.Value, _collector.Value);
+            }
+            var request = basis with
+            {
+                Distribution = _distribution, MaxStages = _count, FixedStages = _fixed == 0 ? null : _fixed,
+                IntercoolK = _intercool, PolytropicEfficiency = _eta, MechanicalEfficiency = _mech,
+                FlowCoefficient = _flow, WorkCoefficient = _work, DriverMargin = _margin / 100,
+                AllowableShearPa = _shear * 1e6, MinRpm = _lo, MaxRpm = _hi, MaxTipMS = _tip,
+                MaxMach = _mach, MaxOutletK = _maxK, MinDiameterM = _dmin, MaxDiameterM = _dmax,
+                AmbientK = _ambient, CoolerTargetK = _cooler, FuelDeliveryPa = _delivery * 1e6,
+                FuelTargetK = _fuelTarget, FuelAreaM2 = _area, FuelLossPa = _loss * 1000,
+                BackPressurePa = _back * 1000,
+                Drive = new DriveCriteria(MainResistance: _mainR, RecoveryResistance: _branchR),
+                Geometry = basis.Geometry with
+                {
+                    SlipFactor = _slip, OpenFraction = _open, HubEyeRatio = _hub, DiffuserRatio = _diffuser,
+                    BladeCount = _blades, BladeThicknessM = _thickness / 1000, DiskStressLimitPa = _stress * 1e6,
+                    Losses = coefficients
+                },
+                Auxiliaries = new AuxiliaryInputs
+                {
+                    SeparatorKMS = _sepK, LiquidDensityKgM3 = _liquid, FilterFaceMS = _face,
+                    CartridgeAreaM2 = _cartridge, ValveDropPa = _drop * 1000, ValveXT = _xt
+                }
+            };
+            _gas = _active ? S.Gas.ToMixture() : FuelStudyService.ReferenceGas();
+            var report = EquipmentDesign.Calculate(_gas, request);
+            _csv = "data:text/csv;charset=utf-8," + Uri.EscapeDataString(MachineryDesignService.Export(report));
+            _report = report;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private void Sweep()
+    {
+        if (_report == null || _gas == null) return;
+        try
+        {
+            _error = null;
+            _sweep = MachineryDesignService.Sensitivity(_gas, _report.Request).ToArray();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

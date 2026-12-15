@@ -75,6 +75,41 @@ The 200 kPa loss remains fixed. Check the mass and fuel heat residuals, which
 should both approach zero. The separator represents a dry gas pressure loss
 only. Check the single-phase assumption separately.
 
+### F7 equipment design
+
+Optional **Main exhaust resistance** and **Recovery branch resistance** in
+Pa/(kg/s)² activate a parallel exhaust sheet. Compare net demand against
+full-flow C at the same shaft load. Use operating-point resistance data for
+both branches. The sheet assumes fixed U and excludes induced draft fans.
+
+
+Open **Q4 → F7 · Equipment design → Size equipment**. F5 uses R1 gas and
+75 kg/s. The suction and discharge pressures come from the compressor ports
+after inlet losses and before the cooler. Fuel comes from the original supply.
+This sizes candidate machines at the specified duty independently of the Q4
+catalogue and existing F5 shaft estimate. For your own design select **Active
+gas**, specify local conditions in MPa absolute, K and kg/s, and enter a fuel
+supply if it differs from suction. A change clears the study.
+
+Set a stage count or let Core compare counts. Choose equal ratios, equal work
+or a common diameter. N is in rev/s in φ and ψ. Use rpm for the speed limits.
+Efficiencies are fractions. A blank intercooler target disables intercooling.
+Equal work requires no intercooling and a constant efficiency. If calibrated
+losses are enabled, enter all four dimensionless coefficients using Core's
+velocity bases. The entered efficiency then seeds the iteration, so the
+efficiency sensitivity control is disabled. Design limits are preliminary assumptions. Supply documented optional separator,
+filter and valve inputs for their respective sheets. Missing data can leave an
+auxiliary unresolved even with a feasible compressor.
+
+Inspect rejection reasons, warnings and shaft demand. For the selected train,
+T–s connects total stage states in flow order. Expand each stage to inspect
+the diffuser outline, impeller, eye and hub and the outlet velocity triangle.
+The positive horizontal direction follows rotation. The vertical component is
+meridional. These diagrams do not specify a manufacturing profile.
+**Efficiency sensitivity** repeats the design at ±2 percentage points of
+polytropic efficiency within (0, 1]. **Download CSV** exports the Core revision,
+design conditions, alternatives and sheets with their units and notes.
+
 ### F6 fuel design comparison
 
 In Q4 open **F6 · Fuel design comparison** and choose **Compare designs**.
