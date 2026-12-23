@@ -2,7 +2,9 @@
 
 Read this file and the [README](README.md) at the start of the next session. The Dashboard is a .NET 8 Blazor WebAssembly app for the NaturalGasPipeline.Core calculation engine. The design critique reviewed Dashboard commit `1c630c3` with engine commit `8825166` and verified findings against the matching [published Dashboard](https://fabiandiego.github.io/NaturalGasPipeline.Core.DashBoard/). The sections below record the original findings and the changes made in the usability pass.
 
-## First fix in the preview
+## First fix in the preview (done)
+
+Implemented: `PlannerRunInputs` records the inputs of each run and Station Planning shows **Inputs changed · recalculate**. The original finding is kept below for reference. For the current order of work, see [AGENTS.md](AGENTS.md).
 
 Fix result freshness and handoffs in Station Planning.
 
