@@ -127,7 +127,7 @@ internal static class RussianText
         ["0 intermediate stations, arrival ≥ 82 barg (published)"] = "0 промежуточных станций, давление на выходе ≥ 82 бар (изб., опубликованные данные)",
         ["1 station (engine regression value)"] = "1 станция (результат регрессионной проверки ядра)",
         ["17–143 °F (264.8–334.8 K), P ≤ 1750 psia (12.07 MPa)"] = "17–143 °F (264.8–334.8 К), P ≤ 1750 psia (12.07 МПа)",
-        ["3 intermediate stations (published: Wildcat Hills, Wieland Flat, Desert Valley)"] = "3 промежуточные станции (опубликованные данные: Wildcat Hills, Wieland Flat, Desert Valley)",
+        ["2 stations (engine value with assumed roughness 0.010 mm; built: 3, Wildcat Hills, Wieland Flat, Desert Valley)"] = "2 станции (результат ядра при принятой шероховатости 0,010 мм; построено 3: Wildcat Hills, Wieland Flat, Desert Valley)",
         ["8 stations (engine regression value)"] = "8 станций (результат регрессионной проверки ядра)",
         [": marching along the route from A or back from B, with the pressure criteria below. Station power is isentropic (η = 1), the minimum any machine needs."] = ": расчёт ведётся вдоль трассы от A или в обратном направлении от B по заданным ниже критериям давления. Изоэнтропическая мощность станции (η = 1) — теоретический минимум.",
         ["= delivery"] = "= требуемому давлению в B",

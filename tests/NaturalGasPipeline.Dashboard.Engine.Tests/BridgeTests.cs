@@ -41,12 +41,12 @@ public class BridgeTests
         }
     }
 
-    // Station counts published for R1–R3 and engine regression values for S1–S2
+    // Station counts published for R1–R2 and engine regression values for R3 and S1–S2
     // (engine/tests/NaturalGasPipeline.Network.Tests/RealisticCasesTests.cs).
     [Theory]
     [InlineData("R1", 0)]
     [InlineData("R2", 0)]
-    [InlineData("R3", 3)]
+    [InlineData("R3", 2)]
     [InlineData("S1", 8)]
     [InlineData("S2", 1)]
     public void Planner_ReproducesEngineExampleCases(string id, int expectedStations)

@@ -188,8 +188,10 @@ so before anything is deployed.
 
 The tests (`tests/NaturalGasPipeline.Dashboard.Engine.Tests`) run the five
 example cases of the engine's `RealisticCasesTests` through the dashboard's
-bridge and require the same station counts (R1 0, R2 0, R3 3 — published
-values; S1 8, S2 1 — engine regression values).
+bridge and require the same station counts (R1 0, R2 0 — published
+values; R3 2, S1 8, S2 1 — engine regression values). R1 and R3 assume 0.010 mm
+roughness for their internal coating, so R3 no longer gives the three stations
+built (Core decision D-09).
 
 ## Structure
 
